@@ -57,7 +57,7 @@ test("connect from the library page, then saves, sheet edits and disconnect all 
 
   const before = await send({ type: "sync-status" });
   assert.deepEqual([before.connected, before.state, before.email, before.sheetUrl], [false, "idle", null, null]);
-  assert.deepEqual(await alarmNames(worker), ["first-backup", "weekly-backup"]);
+  assert.deepEqual(await alarmNames(worker), ["first-backup", "update-check", "weekly-backup"]);
 
   const connected = await send({ type: "sync-connect" });
   assert.deepEqual([connected.ok, connected.connected, connected.email], [true, true, "ada@example.com"]);
@@ -123,7 +123,7 @@ test("connect from the library page, then saves, sheet edits and disconnect all 
   assert.deepEqual([gone.connected, gone.email, gone.sheetUrl], [false, null, null]);
   assert.equal((await allRecords(worker)).length, 3);
   assert.equal((await libraryRows(worker)).length, 4);
-  assert.deepEqual(await alarmNames(worker), ["weekly-backup"]); // the first backup has been written (above)
+  assert.deepEqual(await alarmNames(worker), ["update-check", "weekly-backup"]); // the first backup has been written (above)
   assert.deepEqual(await worker.evaluate(() => chrome.storage.session.get("googleToken")), {});
 });
 

@@ -281,5 +281,5 @@ test("the 20th saved page writes the first backup without waiting a week", async
   const [item] = await worker.evaluate((id) => chrome.downloads.search({ id }), meta.backups[0]);
   assert.equal(item.state, "complete");
   const alarms = await worker.evaluate(() => chrome.alarms.getAll());
-  assert.deepEqual(alarms.map((a) => a.name), ["weekly-backup"]);
+  assert.deepEqual(alarms.map((a) => a.name).sort(), ["update-check", "weekly-backup"]); // the first-backup alarm is retired; the daily version check has its own
 });
