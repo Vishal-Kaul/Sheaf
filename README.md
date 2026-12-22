@@ -131,8 +131,9 @@ No build step and no dependencies. Needs Node 22. The extension is the project f
 1. Raise `version` in `manifest.json` (for example 0.1.0 to 0.2.0).
 2. Add an entry for it at the top of `CHANGELOG.md`.
 3. Run `npm test`, `npm run e2e` and `node tools/release.mjs`.
-4. Commit, then tag the commit `vX.Y.Z` (for example `v0.2.0`) and push the tag.
-5. On GitHub, make a release from that tag and attach `dist/sheaf-vX.Y.Z.zip`. Leave "pre-release" unticked.
+4. Commit and push to `main`.
+5. On GitHub, open **Releases**, choose **Draft a new release**, type the tag `vX.Y.Z` (for example `v0.2.0`) and choose "Create new tag on publish". Give it a title, leave "pre-release" unticked, and publish.
+6. Wait about a minute. GitHub runs the tests, builds `sheaf-vX.Y.Z.zip` and attaches it to the release by itself (`.github/workflows/release.yml`). The tag must match the version in `manifest.json`, or nothing is attached.
 
 Installed copies see the new release within about a day and show the line in their library. Drafts and pre-releases are ignored.
 

@@ -1,5 +1,6 @@
-# Publishes a release when a version tag (v0.2.0, v1.0.0, ...) is pushed:
-# runs the tests, builds the zip, and attaches it to a new release page.
+# Runs when a version tag (v0.2.0, v1.0.0, ...) appears, whether pushed or made by
+# publishing a release on GitHub: runs the tests, builds the zip, and attaches it to
+# the release page (creating the page if there is none).
 name: Release
 on:
   push:
@@ -24,4 +25,10 @@ jobs:
         run: |
           V="${GITHUB_REF_NAME#v}"
           awk -v v="$V" '/^## /{p = index($0, v) > 0} p' CHANGELOG.md | tail -n +2 > notes.md
-          gh release create "$GITHUB_REF_NAME" "dist/sheaf-$GITHUB_REF_NAME.zip" --title "Sheaf $V" --notes-file notes.md
+          ZIP="dist/sheaf-$GITHUB_REF_NAME.zip"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # The release page was made by hand: add the zip to it.
+            gh release upload "$GITHUB_REF_NAME" "$ZIP" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --title "Sheaf $V" --notes-file notes.md
+          fi
