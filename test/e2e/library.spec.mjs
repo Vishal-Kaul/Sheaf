@@ -275,27 +275,27 @@ test("the shortcut is on the page at every width: in the top bar where there is 
   await page.close();
 });
 
-test("the footer names the weekly file for what it is, a spare copy in Downloads, and says when it was last written", async () => {
+test("the footer names the weekly file for what it is, a spare copy in Downloads, and says when it was last saved", async () => {
   const { worker } = env;
   const setMeta = (patch) => worker.evaluate((p) => self.__sheaf.store.setMeta(p), patch);
   const footer = (page, re) => page.waitForFunction(
     (src) => new RegExp(src).test(document.getElementById("backup-toggle").textContent), re.source);
   await setMeta({ lastBackupAt: null, backupFailedAt: null, backupSkippedAt: null });
   const page = await openLibrary();
-  await footer(page, /^Weekly spare copy in Downloads: on · first one in 1 day$/);
+  await footer(page, /^Safety file saved to Downloads every week: on · first one tomorrow$/);
 
   await setMeta({ backupFailedAt: Date.now() });
-  await footer(page, /^Weekly spare copy in Downloads: on · the last one failed$/);
+  await footer(page, /^Safety file saved to Downloads every week: on · the last one failed$/);
 
   const result = await worker.evaluate(() => self.__sheaf.backupNow());
   assert.equal(result.status, "done");
   const when = await page.evaluate(() => new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" }));
-  await footer(page, new RegExp(`^Weekly spare copy in Downloads: on · last written ${when}$`));
+  await footer(page, new RegExp(`^Safety file saved to Downloads every week: on · last saved ${when}$`));
 
   await page.locator("#backup-toggle").click();
-  await footer(page, /^Weekly spare copy in Downloads: off$/);
+  await footer(page, /^Safety file saved to Downloads every week: off$/);
   await page.locator("#backup-toggle").click();
-  await footer(page, /^Weekly spare copy in Downloads: on · last written/);
+  await footer(page, /^Safety file saved to Downloads every week: on · last saved/);
   // nothing on the page can be read as "my sites are only backed up once a week"
   assert.doesNotMatch(await page.locator("body").innerText(), /backup/i);
   // only the part a press changes is underlined, and the status is never broken in two

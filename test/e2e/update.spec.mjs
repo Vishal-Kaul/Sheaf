@@ -72,7 +72,9 @@ test("the worker checks on its own at start-up, at most once a day, with a daily
   await env.worker.evaluate(async () => { for (let i = 0; i < 100 && !(await self.__sheaf.store.getMeta()).update; i++) await new Promise((r) => setTimeout(r, 50)); });
   const first = await w(async () => (await self.__sheaf.store.getMeta()).update);
   assert.equal(typeof first.checkedAt, "number");
-  assert.equal(first.latest ?? null, null);
+  // Where a proxy carries the request past the dead address, GitHub answers for real: then
+  // the latest release is a plain version number, never anything else.
+  assert.ok(first.latest == null || /^\d+\.\d+\.\d+$/.test(first.latest), String(first.latest));
   assert.deepEqual(await w(() => self.__sheaf.checkUpdate()), { status: "skipped" }, "not asked twice in a day");
   const alarm = await w(() => chrome.alarms.get("update-check"));
   assert.equal(alarm.periodInMinutes, 180); // every few hours; the worker itself keeps a day between two requests

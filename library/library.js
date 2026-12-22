@@ -155,10 +155,10 @@ const shortDate = (t) => new Date(t).toLocaleDateString(undefined, { day: "numer
 function backupStatus() {
   if (meta.backupFailedAt) return "the last one failed";
   if (meta.backupSkippedAt) return `skipped ${shortDate(meta.backupSkippedAt)} (library shrank)`;
-  if (meta.lastBackupAt) return `last written ${shortDate(meta.lastBackupAt)}`;
+  if (meta.lastBackupAt) return `last saved ${shortDate(meta.lastBackupAt)}`;
   if (nextBackupAt == null) return "";
   const days = Math.ceil((nextBackupAt - Date.now()) / DAY_MS);
-  return days <= 0 ? "first one today" : `first one in ${days} ${days === 1 ? "day" : "days"}`;
+  return days <= 0 ? "first one today" : days === 1 ? "first one tomorrow" : `first one in ${days} days`;
 }
 
 const rowHandlers = {
@@ -231,7 +231,7 @@ async function reloadWhenIdle() {
 
 // The weekly file is a spare copy and nothing more: the name says what it is and where it
 // goes, so nobody reads it as "my sites are only backed up once a week".
-const BACKUP_NAME = "Weekly spare copy in Downloads";
+const BACKUP_NAME = "Safety file saved to Downloads every week";
 function renderBackup() {
   const on = meta.settings.backup;
   const status = on ? backupStatus() : "";
