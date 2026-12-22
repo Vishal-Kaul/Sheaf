@@ -1,0 +1,9 @@
+{
+  "name": "sheaf",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "e2e": "node --test test/e2e/*.spec.mjs"
+  }
+}
