@@ -1,0 +1,27 @@
+# Publishes a release when a version tag (v0.2.0, v1.0.0, ...) is pushed:
+# runs the tests, builds the zip, and attaches it to a new release page.
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tag must match the version in manifest.json
+        run: test "v$(node -p "require('./manifest.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm test
+      - run: node tools/release.mjs
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          awk -v v="$V" '/^## /{p = index($0, v) > 0} p' CHANGELOG.md | tail -n +2 > notes.md
+          gh release create "$GITHUB_REF_NAME" "dist/sheaf-$GITHUB_REF_NAME.zip" --title "Sheaf $V" --notes-file notes.md
