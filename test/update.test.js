@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareVersions, isNewer, parseRelease, parseVersion } from "../lib/update.js";
+import { compareVersions, isNewer, isReleaseUrl, parseRelease, parseVersion } from "../lib/update.js";
 import { REPO, RELEASES_URL, UPDATE_API, HOW_TO_UPDATE_URL } from "../lib/config.js";
 import { createUpdater, ensureUpdateAlarm, UPDATE_ALARM, UPDATE_PERIOD_MIN } from "../background/update.js";
 import { createStore, memoryArea } from "../lib/store.js";
@@ -11,10 +11,10 @@ const DAY = 24 * 60 * 60 * 1000;
 const T0 = Date.UTC(2026, 0, 10);
 
 test("the addresses all belong to the project's own repository", () => {
-  assert.equal(REPO, "Vishal-Kaul/sSheaf");
-  assert.equal(RELEASES_URL, "https://github.com/Vishal-Kaul/sSheaf/releases/latest");
-  assert.equal(UPDATE_API, "https://api.github.com/repos/Vishal-Kaul/sSheaf/releases/latest");
-  assert.equal(HOW_TO_UPDATE_URL, "https://github.com/Vishal-Kaul/sSheaf#updating");
+  assert.equal(REPO, "Vishal-Kaul/Sheaf");
+  assert.equal(RELEASES_URL, "https://github.com/Vishal-Kaul/Sheaf/releases/latest");
+  assert.equal(UPDATE_API, "https://api.github.com/repos/Vishal-Kaul/Sheaf/releases/latest");
+  assert.equal(HOW_TO_UPDATE_URL, "https://github.com/Vishal-Kaul/Sheaf#updating");
 });
 
 test("compareVersions orders dotted numbers, with or without a leading v", () => {
@@ -45,19 +45,56 @@ test("isNewer: only a higher number counts", () => {
 
 test("parseRelease takes a finished release of this project and nothing else", () => {
   assert.deepEqual(parseRelease(release()), { version: "0.2.0", url: PAGE });
-  assert.deepEqual(parseRelease(release({ tag_name: "0.3" })), { version: "0.3", url: PAGE });
+  assert.deepEqual(parseRelease(release({ tag_name: "0.3" })), { version: "0.3", url: `https://github.com/${REPO}/releases/tag/0.3` });
   assert.equal(parseRelease(release({ draft: true })), null);
   assert.equal(parseRelease(release({ prerelease: true })), null);
   assert.equal(parseRelease(release({ tag_name: "nightly" })), null);
   assert.equal(parseRelease(release({ tag_name: undefined })), null);
-  assert.equal(parseRelease(release({ html_url: "https://example.com/Vishal-Kaul/sSheaf/releases" })), null);
-  assert.equal(parseRelease(release({ html_url: "https://github.com/someone-else/sSheaf/releases/tag/v0.2.0" })), null);
-  assert.equal(parseRelease(release({ html_url: `https://github.com/${REPO}-evil/releases` })), null);
-  assert.equal(parseRelease(release({ html_url: `http://github.com/${REPO}/releases` })), null);
+  assert.equal(parseRelease(release({ html_url: "https://example.com/Vishal-Kaul/Sheaf/releases/tag/v0.2.0" })), null);
+  assert.equal(parseRelease(release({ html_url: "https://github.com.example.com/Vishal-Kaul/Sheaf/releases/tag/v0.2.0" })), null);
+  assert.equal(parseRelease(release({ html_url: `https://someone@github.com/${REPO}/releases/tag/v0.2.0` })), null);
+  assert.equal(parseRelease(release({ html_url: `http://github.com/${REPO}/releases/tag/v0.2.0` })), null);
+  assert.equal(parseRelease(release({ html_url: "https://github.com/" })), null);
+  assert.equal(parseRelease(release({ draft: "false" })), null);
+  assert.equal(parseRelease(release({ draft: undefined })), null);
   assert.equal(parseRelease(release({ html_url: "javascript:alert(1)" })), null);
   assert.equal(parseRelease(release({ html_url: undefined })), null);
   for (const bad of [null, undefined, "", "v0.2.0", 7, []]) assert.equal(parseRelease(bad), null);
   assert.equal(parseRelease({ message: "Not Found" }), null);
+});
+
+test("the download link is built from the project's name and the tag, never taken from the answer", () => {
+  // The project was once called sSheaf; GitHub answers with whatever it is called now.
+  for (const html_url of [
+    "https://github.com/Vishal-Kaul/Sheaf/releases/tag/v0.2.0",
+    "https://github.com/Vishal-Kaul/sSheaf/releases/tag/v0.2.0",
+    "https://github.com/Vishal-Kaul/Renamed-Later/releases/tag/v0.2.0",
+    // An address that reads as this project's but resolves to another one.
+    `https://github.com/${REPO}/releases/../../../evil/repo/releases/tag/v0.2.0`,
+    `https://github.com/${REPO}/releases/%2e%2e/%2e%2e/%2e%2e/evil/repo/releases/tag/v0.2.0`,
+  ]) {
+    assert.deepEqual(parseRelease(release({ html_url })), { version: "0.2.0", url: PAGE }, html_url);
+  }
+  assert.equal(parseRelease(release({ tag_name: "0.3" })).url, `https://github.com/${REPO}/releases/tag/0.3`);
+  assert.equal(parseRelease(release({ html_url: `https://github.com/${REPO}/../../evil/repo` })), null, "not a release page at all");
+});
+
+test("isReleaseUrl reads the address the way the browser will", () => {
+  assert.equal(isReleaseUrl(PAGE), true);
+  assert.equal(isReleaseUrl(`https://github.com/${REPO}/releases/latest`), true);
+  for (const bad of [
+    `https://github.com/${REPO}/../../evil/repo/releases`,
+    `https://github.com/${REPO}/%2e%2e/%2e%2e/evil/repo`,
+    `https://github.com/${REPO}/releases/../../../evil/repo/releases/tag/v1`,
+    `https://github.com/${REPO}/releases/%2E%2E/%2e%2e/%2e%2e/evil/repo/releases/`,
+    `https://github.com/${REPO}-evil/releases/tag/v1`,
+    `https://github.com/${REPO}`,
+    `https://github.com/${REPO}/issues`,
+    `https://x:y@github.com/${REPO}/releases/tag/v1`,
+    `https://github.com.example.com/${REPO}/releases/tag/v1`,
+    `http://github.com/${REPO}/releases/tag/v1`,
+    "javascript:alert(1)", "", "not an address", null, undefined, 7,
+  ]) assert.equal(isReleaseUrl(bad), false, String(bad));
 });
 
 // ---- the worker's daily check ----
@@ -108,6 +145,7 @@ test("anything that is not a finished release of this project is no answer", asy
     draft: release({ draft: true }),
     prerelease: release({ prerelease: true }),
     "wrong host": release({ html_url: "https://example.com/download" }),
+    "not a release page": release({ html_url: "https://github.com/evil" }),
     "not an object": "v0.2.0",
   };
   for (const [name, body] of Object.entries(cases)) {
@@ -153,6 +191,28 @@ test("GitHub is asked at most once in 24 hours, also after a failed check", asyn
     assert.equal(calls.length, 1);
     await updater.check({ now: T0 + DAY });
     assert.equal(calls.length, 2);
+  }
+});
+
+test("the alarm comes round every few hours, so a wake-up a moment early never costs a day", async () => {
+  const { updater, calls } = setup();
+  const asked = [];
+  const tick = UPDATE_PERIOD_MIN * 60 * 1000;
+  let now = T0;
+  await updater.check({ now }); // on start-up
+  asked.push(now);
+  // 30 days of alarms, each landing up to a few seconds early or late.
+  for (let i = 1; i <= (30 * DAY) / tick; i++) {
+    const jitter = ((i * 7919) % 6001) - 3000;
+    now = T0 + i * tick + jitter;
+    if ((await updater.check({ now })).status !== "skipped") asked.push(now);
+  }
+  assert.equal(calls.length, asked.length);
+  assert.ok(asked.length >= 25, `asked ${asked.length} times in 30 days`);
+  for (let i = 1; i < asked.length; i++) {
+    const gap = asked[i] - asked[i - 1];
+    assert.ok(gap >= DAY, "never twice in 24 hours");
+    assert.ok(gap <= 30 * 60 * 60 * 1000, `no more than about 30 hours apart (was ${gap / 3600000} h)`);
   }
 });
 
@@ -213,12 +273,17 @@ test("the answer is written through the save queue, and the request is made outs
   assert.equal(meta.lastBackupAt, 5);
 });
 
-test("the daily alarm is made once", async () => {
+test("the alarm is made once, and replaces the once-a-day alarm of an earlier copy", async () => {
   const made = [];
   const map = new Map();
   const alarms = { get: async (n) => map.get(n), create: (n, o) => { made.push([n, o]); map.set(n, o); } };
+  const want = { periodInMinutes: UPDATE_PERIOD_MIN, delayInMinutes: UPDATE_PERIOD_MIN };
   await ensureUpdateAlarm(alarms);
   await ensureUpdateAlarm(alarms);
-  assert.deepEqual(made, [[UPDATE_ALARM, { periodInMinutes: UPDATE_PERIOD_MIN, delayInMinutes: UPDATE_PERIOD_MIN }]]);
-  assert.equal(UPDATE_PERIOD_MIN, 24 * 60);
+  assert.deepEqual(made, [[UPDATE_ALARM, want]]);
+  assert.ok(UPDATE_PERIOD_MIN >= 60 && UPDATE_PERIOD_MIN <= 360, "well inside a day");
+  map.set(UPDATE_ALARM, { name: UPDATE_ALARM, periodInMinutes: 1440, scheduledTime: T0 });
+  await ensureUpdateAlarm(alarms);
+  await ensureUpdateAlarm(alarms);
+  assert.deepEqual(made, [[UPDATE_ALARM, want], [UPDATE_ALARM, want]]);
 });

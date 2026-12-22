@@ -1,16 +1,20 @@
 // Chrome updates only Web Store extensions by itself. A copy loaded from a folder asks
-// GitHub once a day which version is the latest, and the library says when a newer one is
+// GitHub at most once a day which version is the latest, and the library says when a newer one is
 // out. The request carries nothing about the person or their sites.
 import { UPDATE_API } from "../lib/config.js";
 import { parseRelease, isNewer, isReleaseUrl, parseVersion } from "../lib/update.js";
 
 export const UPDATE_ALARM = "update-check";
-export const UPDATE_PERIOD_MIN = 1440;
-const DAY_MS = UPDATE_PERIOD_MIN * 60 * 1000;
+// The alarm comes round every few hours; the day between two requests is kept by check().
+// (An alarm once a day would land a moment before or after the day is up, and a day's
+// check would then be skipped now and again.)
+export const UPDATE_PERIOD_MIN = 180;
+const DAY_MS = 24 * 60 * 60 * 1000;
 const TIMEOUT_MS = 15000;
 
 export async function ensureUpdateAlarm(alarms) {
-  if (!(await alarms.get(UPDATE_ALARM))) {
+  // Also replaces the once-a-day alarm an earlier copy left behind.
+  if ((await alarms.get(UPDATE_ALARM))?.periodInMinutes !== UPDATE_PERIOD_MIN) {
     alarms.create(UPDATE_ALARM, { periodInMinutes: UPDATE_PERIOD_MIN, delayInMinutes: UPDATE_PERIOD_MIN });
   }
 }
