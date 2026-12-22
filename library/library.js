@@ -1,4 +1,5 @@
-import { PRODUCT_NAME } from "../lib/config.js";
+import { PRODUCT_NAME, HOW_TO_UPDATE_URL } from "../lib/config.js";
+import { isReleaseUrl } from "../lib/update.js";
 import { MAIN } from "../lib/categories.js";
 import { createStore } from "../lib/store.js";
 import { applyEdit } from "../lib/records.js";
@@ -517,7 +518,26 @@ async function loadMeta() {
     nextBackupAt = due.length ? Math.min(...due) : null;
   } catch { nextBackupAt = null; }
   renderBackup();
+  showVersion();
 }
+
+// The installed version, always; when a newer one is out, the same place says so and
+// where to get it. Nothing to dismiss: it goes once the newer copy is running.
+const installed = chrome.runtime.getManifest().version;
+function renderVersion(u) {
+  const node = $("version");
+  const newer = u?.available && isReleaseUrl(u.url) ? u : null;
+  const shape = newer ? `${newer.latest}|${newer.url}` : installed;
+  if (node.dataset.shape === shape) return;
+  node.dataset.shape = shape;
+  if (!newer) { node.replaceChildren(`Version ${installed}`); return; }
+  const link = (id, text, href) => el("a", { id, href, target: "_blank", rel: "noopener", text });
+  node.replaceChildren(
+    el("span", { class: "what", text: `Version ${newer.latest} is available` }),
+    el("span", { class: "do" }, [sep(), link("update-download", "Download", newer.url), sep(), link("update-how", "How to update", HOW_TO_UPDATE_URL)]),
+  );
+}
+async function showVersion() { renderVersion(await ask({ type: "update-status" })); }
 
 function renderAiPrompt() {
   const node = $("ai-prompt");
@@ -747,6 +767,7 @@ async function showShortcut() {
   $("shortcut-foot").replaceChildren(el("span", { text: "Save a tab: " }), ...caps());
 }
 
+renderVersion(null);
 initAi();
 loadMeta();
 Promise.all([load(), showShortcut(), ask({ type: "sync-status" }).then(setSync)]).then(() => { document.body.dataset.ready = ""; });

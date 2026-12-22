@@ -103,7 +103,10 @@ async function init() {
   document.title = PRODUCT_NAME;
   $("product-name").textContent = PRODUCT_NAME;
   $("library").addEventListener("click", openLibrary);
-  const [state, google] = await Promise.all([ask({ type: "state-for-active", tabId }), ask({ type: "sync-status" })]);
+  const [state, google, update] = await Promise.all([ask({ type: "state-for-active", tabId }), ask({ type: "sync-status" }), ask({ type: "update-status" })]);
+  // A newer version is out: two quiet words on the link that already opens the library,
+  // where the line at the foot says how to get it.
+  if (update?.available) $("library").replaceChildren(node("span", { className: "new" }, "New version"), sep(), "Open library ↗");
   const s = state || { saved: false, title: "", url: "" };
   let filing = null;
   $("title").textContent = s.title || s.url || "";

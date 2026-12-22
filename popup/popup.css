@@ -13,6 +13,8 @@ header svg { flex: none; }
 .wordmark { font: 400 20px/24px "Instrument Serif", Georgia, serif; letter-spacing: -0.2px; }
 #library { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--color-ink-2); text-decoration: none; }
 #library:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 2px; }
+#library { white-space: nowrap; }
+#library .new { color: var(--color-ink); font-weight: 500; }
 
 /* ---- the page in front: its name, where it lives, how it is filed ---- */
 #page { padding: 16px 16px 0; }
