@@ -68,13 +68,13 @@ Versions are numbered like 0.1.0. A bigger number is a newer version. What chang
 
 Sheaf works without this. Until you press **Connect Google**, the line at the top of the library reads "Your sites are kept on this computer only" and none of your sites are sent anywhere. The button is at the top of the library and at the bottom of the toolbar popup; both do the same thing.
 
-**Google sign-in is still in a "testing" stage.** Google lets a new project sign in only the people its owner has added by hand, until the owner opens it up to everyone. Until then, pressing **Connect Google** may answer "Access blocked" if the project owner has not added your Google account. Nothing is wrong with your copy, and the rest of Sheaf works without Google: saving, the library, export, import and the weekly spare copy.
+**Google sign-in is still in a "testing" stage.** Google lets a new project sign in only the people its owner has added by hand, until the owner opens it up to everyone. Until then, pressing **Connect Google** may answer "Access blocked" if the project owner has not added your Google account. Nothing is wrong with your copy, and the rest of Sheaf works without Google: saving, the library, export, import and the weekly backup.
 
 **What Connect Google does.** Google asks you to sign in and to allow Sheaf to use files it creates. Sheaf then makes one spreadsheet in your Google Drive, called "Sheaf library", and keeps it in step with your library: one row per saved page, with Site, Link, Category, Visits and the date you saved it. The line at the top of the library then reads "Synced with Google" and how long ago, with **Open sheet** and **Disconnect** at the end of it.
 
 **What Sheaf can see.** Only that one sheet. The permission it asks for covers files Sheaf itself created, and nothing else in your Drive: not your other sheets, documents or folders. There is no Sheaf server. Your library goes from your browser to your own Google Drive and nowhere else.
 
-**A second computer.** Install Sheaf there and press **Connect Google** with the same Google account. It finds the sheet, brings your library in, and from then on both computers stay in step. If that computer already had saved pages, the two libraries are joined, and a short line tells you how many pages came in and how many were sent. The first time the sheet changes a library, Sheaf first keeps a copy of that library as it was, and writes a spare copy file if that is on. If pages on that computer were deleted on another one, the line reads "Sync paused · it would remove 2 of 14 sites" and nothing is removed until you press **Go ahead**; press **Disconnect** instead to keep everything as it is.
+**A second computer.** Install Sheaf there and press **Connect Google** with the same Google account. It finds the sheet, brings your library in, and from then on both computers stay in step. If that computer already had saved pages, the two libraries are joined, and a short line tells you how many pages came in and how many were sent. The first time the sheet changes a library, Sheaf first keeps a copy of that library as it was, and writes a backup file if that is on. If pages on that computer were deleted on another one, the line reads "Sync paused · it would remove 2 of 14 sites" and nothing is removed until you press **Go ahead**; press **Disconnect** instead to keep everything as it is.
 
 **On your phone.** Open the Google Sheets app, signed in to the same account, and open "Sheaf library". Tap a link to open it. You can change a name in the Site column or a category (written like "Product · Productivity"; "Product - Productivity" works too, and so does the main category alone), or paste a link into a new row, and your computers pick it up at their next sync. The sheet also has a hidden column and a hidden tab that Sheaf uses to keep computers in step; leave those as they are.
 
@@ -86,13 +86,13 @@ Sheaf works without this. Until you press **Connect Google**, the line at the to
 
 **Disconnect.** Sheaf forgets the Google sign-in on this computer and stops syncing. It asks nothing and deletes nothing: your library stays here, and the sheet stays in your Drive. You can connect again later, or delete the sheet yourself in Drive if you no longer want it. (If you delete the sheet while still connected, Sheaf makes a new one from your library.)
 
-## Export, import and the spare copy
+## Export, import and the local backup
 
-- **Export** (top right of the library) downloads your saved pages as a spare copy (JSON) or a spreadsheet (CSV, opens in Sheets or Excel).
+- **Export** (top right of the library) downloads your saved pages as a backup (JSON) or a spreadsheet (CSV, opens in Sheets or Excel).
 - **Import** reads a Sheaf JSON or CSV file. It also reads a spreadsheet you made or edited yourself, as long as it has a column of links (a "Link" or "URL" heading helps; "Site", "Category" and "Visits" columns are picked up by name). Pages you already have are merged, not duplicated.
-- **Safety file, once a week.** The library footer reads "Safety file saved to Downloads every week: on"; click "on" to switch it off. This is separate from the Google sync, which is live. After the first day (or your 20th saved page), and then once a week, Sheaf writes one file with your whole library (`sheaf-spare-copy-` and the date) into your Downloads folder, in a folder called `Sheaf`. It keeps the latest 4. It is a spare in case something goes wrong, and it works whether or not you connect Google. You can turn it off at the bottom of the library, where it reads "Weekly spare copy in Downloads: on".
+- **Local backup, once a week.** The library footer reads "Local backup · weekly: on"; click "on" to switch it off. This is separate from the Google sync, which is live. After the first day (or your 20th saved page), and then once a week, Sheaf writes one file with your whole library (`sheaf-backup-` and the date) into your Downloads folder, in a folder called `Sheaf`. It keeps the latest 4. It is a spare in case something goes wrong, and it works whether or not you connect Google.
 
-To restore: open the library, click **Import**, and choose a spare copy file.
+To restore: open the library, click **Import**, and choose a backup file.
 
 ## Permissions, in plain words
 
@@ -109,8 +109,8 @@ Chrome shows a warning when you install: **"Read and change all your data on all
 | `tabs` | Know the address and title of the page you save, close it after saving, and count visits to saved pages |
 | `activeTab`, `scripting` | Read the page you are saving (its title and description) to file it |
 | Access to all websites | Hear the save keys on any page when Chrome has not assigned the shortcut. The same access lets Sheaf ask GitHub for the latest version number |
-| `alarms` | Write the weekly spare copy file, check once a day for a new version, and sync every 20 minutes once you connect Google |
-| `downloads` | Write the spare copy file and exports into your Downloads folder |
+| `alarms` | Write the weekly local backup file, check once a day for a new version, and sync every 20 minutes once you connect Google |
+| `downloads` | Write the local backup file and exports into your Downloads folder |
 | `identity` | Sign in to Google when you press Connect Google, and keep that sign-in fresh afterwards. Not used unless you connect |
 
 ## Where your data lives

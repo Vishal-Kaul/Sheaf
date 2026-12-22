@@ -275,29 +275,30 @@ test("the shortcut is on the page at every width: in the top bar where there is 
   await page.close();
 });
 
-test("the footer names the weekly file for what it is, a spare copy in Downloads, and says when it was last saved", async () => {
+test("the footer names the weekly file a local backup and says when it was last saved", async () => {
   const { worker } = env;
   const setMeta = (patch) => worker.evaluate((p) => self.__sheaf.store.setMeta(p), patch);
   const footer = (page, re) => page.waitForFunction(
     (src) => new RegExp(src).test(document.getElementById("backup-toggle").textContent), re.source);
   await setMeta({ lastBackupAt: null, backupFailedAt: null, backupSkippedAt: null });
   const page = await openLibrary();
-  await footer(page, /^Safety file saved to Downloads every week: on · first one tomorrow$/);
+  await footer(page, /^Local backup · weekly: on · first one tomorrow$/);
 
   await setMeta({ backupFailedAt: Date.now() });
-  await footer(page, /^Safety file saved to Downloads every week: on · the last one failed$/);
+  await footer(page, /^Local backup · weekly: on · the last one failed$/);
 
   const result = await worker.evaluate(() => self.__sheaf.backupNow());
   assert.equal(result.status, "done");
   const when = await page.evaluate(() => new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" }));
-  await footer(page, new RegExp(`^Safety file saved to Downloads every week: on · last saved ${when}$`));
+  await footer(page, new RegExp(`^Local backup · weekly: on · last saved ${when}$`));
 
   await page.locator("#backup-toggle").click();
-  await footer(page, /^Safety file saved to Downloads every week: off$/);
+  await footer(page, /^Local backup · weekly: off$/);
   await page.locator("#backup-toggle").click();
-  await footer(page, /^Safety file saved to Downloads every week: on · last saved/);
+  await footer(page, /^Local backup · weekly: on · last saved/);
   // nothing on the page can be read as "my sites are only backed up once a week"
-  assert.doesNotMatch(await page.locator("body").innerText(), /backup/i);
+  // "backup" is said only with "Local" before it, so it cannot be read as the Google sync
+  assert.doesNotMatch(await page.locator("body").innerText(), /weekly backup/i);
   // only the part a press changes is underlined, and the status is never broken in two
   const marks = await page.locator("#backup-toggle").evaluate((n) => [getComputedStyle(n).textDecorationLine, n.querySelector(".state").textContent, getComputedStyle(n.querySelector(".state")).textDecorationLine, getComputedStyle(n.querySelector(".status")).whiteSpace]);
   assert.deepEqual(marks, ["none", "on", "underline", "nowrap"]);
@@ -370,7 +371,7 @@ test("a storage failure is reported as what it is: import, delete", async () => 
 test("Export offers the backup file first and the spreadsheet has every column", async () => {
   const page = await openLibrary();
   await page.locator("#export").click();
-  assert.deepEqual(await page.locator("#export-menu button").allInnerTexts(), ["Spare copy (JSON)", "Spreadsheet (CSV)"]);
+  assert.deepEqual(await page.locator("#export-menu button").allInnerTexts(), ["Backup (JSON)", "Spreadsheet (CSV)"]);
   const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#export-csv").click()]);
   assert.match(download.suggestedFilename(), /^sheaf-export-\d{4}-\d\d-\d\d\.csv$/);
   const fs = await import("node:fs");

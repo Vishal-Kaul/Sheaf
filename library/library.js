@@ -229,9 +229,9 @@ async function reloadWhenIdle() {
   if (editingKey === null) await load();
 }
 
-// The weekly file is a spare copy and nothing more: the name says what it is and where it
+// The weekly file is a local backup and nothing more: the name says it is on this device, and it
 // goes, so nobody reads it as "my sites are only backed up once a week".
-const BACKUP_NAME = "Safety file saved to Downloads every week";
+const BACKUP_NAME = "Local backup · weekly";
 function renderBackup() {
   const on = meta.settings.backup;
   const status = on ? backupStatus() : "";
