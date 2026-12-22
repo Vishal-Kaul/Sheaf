@@ -29,7 +29,9 @@ export async function launch({ extensionDir = sheafDir } = {}) {
   const context = await chromium.launchPersistentContext(userDataDir, {
     channel: "chromium",
     headless: true,
-    args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
+    // The daily "is there a newer version" question never reaches GitHub from a test: the
+    // address leads nowhere, so the check fails at once and quietly, as it does offline.
+    args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`, "--host-rules=MAP api.github.com 127.0.0.1:9"],
   });
   let worker = context.serviceWorkers()[0];
   if (!worker) worker = await context.waitForEvent("serviceworker");

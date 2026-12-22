@@ -15,6 +15,7 @@ import { refineWithAi } from "./ai-bridge.js";
 import { runBackup, ensureAlarm, firstBackupDue, BACKUP_ALARM, FIRST_BACKUP_ALARM } from "./backup.js";
 import { createSync } from "../sync/engine.js";
 import { realNet } from "../sync/google.js";
+import { createUpdater, ensureUpdateAlarm, UPDATE_ALARM } from "./update.js";
 
 const store = createStore(chrome.storage.local);
 const STATE_KEY = "tabState";
@@ -200,6 +201,8 @@ const setup = () => {
   ensureAlarm(chrome.alarms, store).catch((e) => console.error(e));
   // After the two above are queued: the sync's merge goes through the same queue.
   sync.start().catch((e) => console.error(e));
+  ensureUpdateAlarm(chrome.alarms).catch((e) => console.error(e));
+  checkUpdate().catch((e) => console.error(e));
 };
 chrome.runtime.onStartup.addListener(setup);
 chrome.runtime.onInstalled.addListener(setup);
@@ -250,6 +253,20 @@ chrome.alarms.onAlarm.addListener((alarm) => {
   Promise.resolve(sync.onAlarm(alarm.name)).catch((e) => console.error(e));
 });
 
+// Is a newer version out? Asked of GitHub at most once a day (background/update.js), never
+// in the save queue, and silent when there is no answer. The library shows the result.
+const updater = createUpdater({
+  store,
+  serial,
+  current: () => chrome.runtime.getManifest().version,
+  fetch: (...args) => fetch(...args),
+});
+const checkUpdate = (opts) => updater.check(opts);
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === UPDATE_ALARM) checkUpdate().catch((e) => console.error(e));
+});
+
 // Any change to pages or tombstones, from the worker or the library page, syncs a few
 // seconds later.
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -274,6 +291,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     const answer = fromOwnPage(sender) ? sync.handleMessage(msg) : null;
     if (!answer) return false;
     answer.then(sendResponse, (e) => { console.error(e); sendResponse({ ok: false, error: "error" }); });
+    return true;
+  }
+  if (msg?.type === "update-status") {
+    if (!fromOwnPage(sender)) return false;
+    updater.status().then(sendResponse, () => sendResponse(null));
     return true;
   }
   if (msg?.type === "page-shortcut-active") {
@@ -314,4 +336,4 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
 // Test hook only; reachable solely from the extension's own worker context.
 // useGoogle swaps the two doors to Google (fetch and identity) for a test's fake.
-self.__sheaf = { saveActive, store, newRecord, icon, backupNow, rekeyStored, migrateStored, sync, useGoogle: (transport) => Object.assign(net, transport) };
+self.__sheaf = { saveActive, store, newRecord, icon, backupNow, rekeyStored, migrateStored, sync, checkUpdate, updateStatus: () => updater.status(), useGoogle: (transport) => Object.assign(net, transport) };
