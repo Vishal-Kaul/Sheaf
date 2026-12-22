@@ -401,3 +401,11 @@ main:has(.tab.active:first-child) #table { border-top-left-radius: 0; }
   #version a { padding-block: 13px; }
   #sync-links button, #sync-links a { display: inline-flex; align-items: center; min-height: 40px; }
 }
+
+/* The smallest phones: the notice takes two lines there (what is out, then what to do), */
+/* so the version keeps room for two and nothing moves when the notice comes. */
+@media (max-width: 380px) {
+  #version { min-height: 32px; }
+  #version .what { display: block; }
+  #version .do > .sep:first-child { display: none; }
+}

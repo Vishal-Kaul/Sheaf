@@ -75,7 +75,7 @@ test("the worker checks on its own at start-up, at most once a day, with a daily
   assert.equal(first.latest ?? null, null);
   assert.deepEqual(await w(() => self.__sheaf.checkUpdate()), { status: "skipped" }, "not asked twice in a day");
   const alarm = await w(() => chrome.alarms.get("update-check"));
-  assert.equal(alarm.periodInMinutes, 1440);
+  assert.equal(alarm.periodInMinutes, 180); // every few hours; the worker itself keeps a day between two requests
   assert.deepEqual(manifest.host_permissions, ["http://*/*", "https://*/*"], "no new permission was needed");
 });
 
@@ -168,6 +168,30 @@ test("the notice moves nothing: same page with and without it at 1440, 1024, 768
     }
     if (width <= 720) for (const p of parts.slice(1)) assert.ok(p.h >= 40, `${p.text} is ${p.h}px high to tap`);
     if (SHOTS) await shot(page, width, "notice");
+    await page.close();
+  }
+});
+
+test("on the smallest phones the notice takes two lines and still moves nothing", async () => {
+  const OTHERS = ["#syncbar", "#table", ".row.body", "#backup-toggle", "#shortcut-foot", "#pager-bottom", "#prev-bottom", "#next-bottom", "#settings"];
+  for (const [width, version] of [[360, NEWER], [360, "12.34.56.789"], [320, NEWER], [320, "12.34.56.789"]]) {
+    await latestIs(INSTALLED);
+    const page = await open(width, 900);
+    await waitLine(page, `Version ${INSTALLED}`);
+    const before = await boxes(page, [...OTHERS, "#version"]);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await latestIs(version);
+    await waitLine(page, `Version ${version} is available Download · How to update`); // two lines, so no dot between them
+    const tops = await page.evaluate(() => [...document.querySelectorAll("#version .what, #version a")].map((n) => Math.round(n.getClientRects()[0].top)));
+    assert.ok(tops[1] > tops[0] && tops[2] === tops[1], "what is out on the first line, what to do on the second");
+    assert.deepEqual(await boxes(page, [...OTHERS, "#version"]), before, `something moved at ${width} with ${version}`);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), height);
+    assert.equal(await sideways(page), 0, `sideways scroll at ${width}`);
+    const parts = await page.evaluate(() => [...document.querySelectorAll("#version .what, #version a")].map((n) => ({ text: n.textContent, x: n.getBoundingClientRect().x, right: n.getBoundingClientRect().right, lines: n.getClientRects().length })));
+    for (const p of parts) {
+      assert.ok(p.x >= 0 && p.right <= width, `${p.text} is cut off at ${width}`);
+      assert.equal(p.lines, 1, `${p.text} breaks in the middle at ${width}`);
+    }
     await page.close();
   }
 });
