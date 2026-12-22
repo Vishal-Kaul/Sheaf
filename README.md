@@ -2,6 +2,8 @@
 
 Sheaf is a Chrome extension that saves the web pages you want to keep, files each one into a category, and keeps a searchable library of them. Press one shortcut on any tab: the page is saved and the tab closes.
 
+It is free. There is no account to make and no Sheaf server: your library lives in your own browser.
+
 "Sheaf" is a placeholder name and may change.
 
 ## What it does
@@ -10,21 +12,41 @@ Sheaf is a Chrome extension that saves the web pages you want to keep, files eac
 - Click the toolbar icon to see how the page will be filed, save it with one button, or open your library.
 - Your library lists every saved page, 50 per page, newest first. You can search, sort by any column, and filter by category.
 - Sheaf counts how many times you come back to a page you saved.
-
 - Optionally, **Connect Google** keeps your library in step with one Google Sheet in your own Drive, as you go: a save, an edit and a delete each reach the sheet a few seconds later. A second computer gets the same library and you can read it on your phone. See "Sync with Google" below.
 
 ## Install
 
-1. Download this project as a zip from GitHub (green **Code** button, then **Download ZIP**) and unzip it. Or clone it with git.
-2. In Chrome, go to `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked**.
-5. Choose the `sheaf` folder from this project.
-6. Click the puzzle-piece icon in Chrome's toolbar and pin Sheaf, so the icon stays visible.
+Sheaf is not in the Chrome Web Store, so you install it from a folder. It takes about two minutes.
 
-Chrome may show a reminder about "developer mode extensions" when it starts. That is expected for extensions loaded this way. Dismiss it.
+1. Open the [latest release](https://github.com/Vishal-Kaul/sSheaf/releases/latest) and download the zip file listed there (for example `sheaf-v0.1.0.zip`).
+2. Unzip it. Put the unzipped folder somewhere it can stay, such as your Documents folder. **Keep this folder.** Chrome runs Sheaf from it, so if you delete or move it, Sheaf stops working.
+3. In Chrome, go to `chrome://extensions`.
+4. Turn on **Developer mode** (top right).
+5. Click **Load unpacked**.
+6. Choose the unzipped folder.
+7. Click the puzzle-piece icon in Chrome's toolbar and pin Sheaf, so the icon stays visible.
 
-If you downloaded a release zip (`sheaf-v0.1.0.zip`), unzip it first and choose the unzipped folder in step 5.
+Chrome may show a reminder about "developer mode extensions" when it starts. That is expected for extensions installed this way. Dismiss it.
+
+**Another way to download.** The green **Code** button at the top of this page, then **Download ZIP**, also works. Unzip it and choose that folder in step 6. The extension sits at the top of the project, so there is no inner "sheaf" folder to look for any more.
+
+## Updating
+
+Chrome only updates extensions from its Web Store by itself, so Sheaf tells you instead. When a new version is out, a line at the bottom of the library reads "Version 0.2.0 is available · Download · How to update". Then:
+
+1. Click **Download** (or open the [latest release](https://github.com/Vishal-Kaul/sSheaf/releases/latest)) and download the new zip.
+2. Unzip it over the **same folder** you installed Sheaf from, replacing the files that are there. (Or unzip it next to the old folder, then move everything from the new folder into the old one and choose "Replace".)
+3. Go to `chrome://extensions` and press the round reload arrow on the Sheaf card.
+
+The line goes away once the new version is running. The bottom of the library always shows which version you have, for example "Version 0.1.0".
+
+**Your saved sites stay.** They are kept in Chrome's own storage for the extension, not in the folder, so replacing the files does not touch them. Do not press **Remove** on the Sheaf card, though: removing the extension is the one thing that deletes the library on this computer.
+
+**How Sheaf knows.** Once a day it asks GitHub's public address for this project what the latest version number is. That request says nothing about you or your sites. If GitHub cannot be reached, Sheaf tries again the next day and shows nothing in the meantime.
+
+## Versions
+
+Versions are numbered like 0.1.0. A bigger number is a newer version. What changed in each one is listed in [CHANGELOG.md](CHANGELOG.md), and every version can be downloaded from the [Releases page](https://github.com/Vishal-Kaul/sSheaf/releases).
 
 ## Using it
 
@@ -44,7 +66,9 @@ If you downloaded a release zip (`sheaf-v0.1.0.zip`), unzip it first and choose 
 
 ## Sync with Google (optional)
 
-Sheaf works without this. Until you press **Connect Google**, the line at the top of the library reads "Your sites are kept on this computer only" and nothing is sent anywhere. The button is at the top of the library and at the bottom of the toolbar popup; both do the same thing.
+Sheaf works without this. Until you press **Connect Google**, the line at the top of the library reads "Your sites are kept on this computer only" and none of your sites are sent anywhere. The button is at the top of the library and at the bottom of the toolbar popup; both do the same thing.
+
+**Google sign-in is still in a "testing" stage.** Google lets a new project sign in only the people its owner has added by hand, until the owner opens it up to everyone. Until then, pressing **Connect Google** may answer "Access blocked" if the project owner has not added your Google account. Nothing is wrong with your copy, and the rest of Sheaf works without Google: saving, the library, export, import and the weekly spare copy.
 
 **What Connect Google does.** Google asks you to sign in and to allow Sheaf to use files it creates. Sheaf then makes one spreadsheet in your Google Drive, called "Sheaf library", and keeps it in step with your library: one row per saved page, with Site, Link, Category, Visits and the date you saved it. The line at the top of the library then reads "Synced with Google" and how long ago, with **Open sheet** and **Disconnect** at the end of it.
 
@@ -72,30 +96,45 @@ To restore: open the library, click **Import**, and choose a spare copy file.
 
 ## Permissions, in plain words
 
-Chrome shows a warning when you install: **"Read and change all your data on all websites"**. Two things need it. Sheaf listens for the save keys on every page, so the shortcut works straight after install even when Chrome did not assign it. It also notices when you open a page you saved, so it can count visits. The only thing it reads from a page is the title and description of a page you save. Nothing leaves your computer unless you press **Connect Google**. Until then Sheaf makes no network requests at all; after that it talks only to Google (`accounts.google.com` to sign in, `sheets.googleapis.com` and `www.googleapis.com` for your one sheet).
+Chrome shows a warning when you install: **"Read and change all your data on all websites"**. Two things need it. Sheaf listens for the save keys on every page, so the shortcut works straight after install even when Chrome did not assign it. It also notices when you open a page you saved, so it can count visits. The only thing it reads from a page is the title and description of a page you save.
+
+**What Sheaf sends, and to whom.**
+
+- Once a day, Sheaf asks GitHub (`api.github.com`) for the latest Sheaf version number, so the library can tell you when there is an update. It sends nothing about you or your sites: no sign-in, no ID, no list of pages.
+- Nothing else leaves your computer unless you press **Connect Google**. After that Sheaf also talks to Google, and only to Google: `accounts.google.com` to sign in, `sheets.googleapis.com` and `www.googleapis.com` for your one sheet.
 
 | Permission | Why |
 | --- | --- |
 | `storage`, `unlimitedStorage` | Keep your library on this computer, however big it grows |
 | `tabs` | Know the address and title of the page you save, close it after saving, and count visits to saved pages |
 | `activeTab`, `scripting` | Read the page you are saving (its title and description) to file it |
-| Access to all websites | Hear the save keys on any page when Chrome has not assigned the shortcut |
-| `alarms` | Write the weekly spare copy file, and sync every 20 minutes once you connect Google |
+| Access to all websites | Hear the save keys on any page when Chrome has not assigned the shortcut. The same access lets Sheaf ask GitHub for the latest version number |
+| `alarms` | Write the weekly spare copy file, check once a day for a new version, and sync every 20 minutes once you connect Google |
 | `downloads` | Write the spare copy file and exports into your Downloads folder |
 | `identity` | Sign in to Google when you press Connect Google, and keep that sign-in fresh afterwards. Not used unless you connect |
 
 ## Where your data lives
 
-On this computer, in Chrome's extension storage. Nothing is uploaded unless you connect Google; then a copy also lives in the "Sheaf library" sheet in your own Google Drive. Removing the extension deletes the library on this computer (the sheet, if you have one, stays in your Drive), so use **Export** first if you want to keep it.
+On this computer, in Chrome's extension storage. Your saved sites are not uploaded anywhere unless you connect Google; then a copy also lives in the "Sheaf library" sheet in your own Google Drive. The daily version check carries none of your data. Removing the extension deletes the library on this computer (the sheet, if you have one, stays in your Drive), so use **Export** first if you want to keep it.
 
 ## For developers
 
-No build step and no dependencies. Needs Node 22.
+No build step and no dependencies. Needs Node 22. The extension is the project folder itself: `manifest.json` is at the top.
 
-- Unit tests: `cd sheaf && node --test`
-- Browser tests (need Playwright and Chromium installed): `cd sheaf && npm run e2e`. This includes a check that 20,000 saved pages stay fast, and a check that the release zip loads.
-- The sync tests never call Google. They run against an in-memory stand-in for Drive and Sheets (`test/fake-google.js`).
-- Release zip: `cd sheaf && node tools/release.mjs` writes `dist/sheaf-v<version>.zip`, without tests or tools.
+- Unit tests: `npm test`
+- Browser tests (need Playwright and Chromium installed): `npm run e2e`. This includes a check that 20,000 saved pages stay fast, and a check that the release zip loads.
+- The tests never use the network. Sync runs against an in-memory stand-in for Drive and Sheets (`test/fake-google.js`), and the version check is handed its answer.
+- Release zip: `node tools/release.mjs` writes `dist/sheaf-v<version>.zip`, without tests or tools.
+
+**Cutting a release**
+
+1. Raise `version` in `manifest.json` (for example 0.1.0 to 0.2.0).
+2. Add an entry for it at the top of `CHANGELOG.md`.
+3. Run `npm test`, `npm run e2e` and `node tools/release.mjs`.
+4. Commit, then tag the commit `vX.Y.Z` (for example `v0.2.0`) and push the tag.
+5. On GitHub, make a release from that tag and attach `dist/sheaf-vX.Y.Z.zip`. Leave "pre-release" unticked.
+
+Installed copies see the new release within a day and show the line in their library. Drafts and pre-releases are ignored.
 
 ## Licence
 

@@ -32,6 +32,7 @@ export function listFiles(dir, rel = "") {
   const out = [];
   for (const name of fs.readdirSync(dir).sort()) {
     if (!rel && EXCLUDE.has(name)) continue;
+    if (name.startsWith(".")) continue; // .git, .github, .DS_Store: never part of the extension
     const full = path.join(dir, name);
     const r = rel ? `${rel}/${name}` : name;
     if (EXCLUDE_PATHS.has(r)) continue;
