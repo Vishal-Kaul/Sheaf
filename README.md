@@ -18,35 +18,35 @@ It is free. There is no account to make and no Sheaf server: your library lives 
 
 Sheaf is not in the Chrome Web Store, so you install it from a folder. It takes about two minutes.
 
-1. Open the [latest release](https://github.com/Vishal-Kaul/sSheaf/releases/latest) and download the zip file listed there (for example `sheaf-v0.1.0.zip`).
-2. Unzip it. Put the unzipped folder somewhere it can stay, such as your Documents folder. **Keep this folder.** Chrome runs Sheaf from it, so if you delete or move it, Sheaf stops working.
+1. Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Download the file whose name starts with `sheaf-v` (for example `sheaf-v0.1.0.zip`), not the ones called "Source code".
+2. Unzip it. Rename the unzipped folder to plain `Sheaf` and put it somewhere it can stay, such as your Documents folder. **Keep this folder.** Chrome runs Sheaf from it, so if you delete or move it, Sheaf stops working.
 3. In Chrome, go to `chrome://extensions`.
 4. Turn on **Developer mode** (top right).
 5. Click **Load unpacked**.
-6. Choose the unzipped folder.
+6. Choose your `Sheaf` folder.
 7. Click the puzzle-piece icon in Chrome's toolbar and pin Sheaf, so the icon stays visible.
 
 Chrome may show a reminder about "developer mode extensions" when it starts. That is expected for extensions installed this way. Dismiss it.
 
-**Another way to download.** The green **Code** button at the top of this page, then **Download ZIP**, also works. Unzip it and choose that folder in step 6. The extension sits at the top of the project, so there is no inner "sheaf" folder to look for any more.
+**Another way to download.** The green **Code** button at the top of this page, then **Download ZIP**, also works. Unzip it and choose the unzipped folder itself in step 6. There is no folder inside it to pick.
 
 ## Updating
 
 Chrome only updates extensions from its Web Store by itself, so Sheaf tells you instead. When a new version is out, a line at the bottom of the library reads "Version 0.2.0 is available · Download · How to update". Then:
 
-1. Click **Download** (or open the [latest release](https://github.com/Vishal-Kaul/sSheaf/releases/latest)) and download the new zip.
-2. Unzip it over the **same folder** you installed Sheaf from, replacing the files that are there. (Or unzip it next to the old folder, then move everything from the new folder into the old one and choose "Replace".)
+1. Click **Download** (or open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest)) and download the file whose name starts with `sheaf-v` (not the ones called "Source code").
+2. Unzip the new file. Open the new folder, select everything in it, and move it into your `Sheaf` folder, the **same folder** you installed from. Choose **Replace** when asked. (Unzipping straight over that folder does the same thing, if your computer offers it.)
 3. Go to `chrome://extensions` and press the round reload arrow on the Sheaf card.
 
 The line goes away once the new version is running. The bottom of the library always shows which version you have, for example "Version 0.1.0".
 
 **Your saved sites stay.** They are kept in Chrome's own storage for the extension, not in the folder, so replacing the files does not touch them. Do not press **Remove** on the Sheaf card, though: removing the extension is the one thing that deletes the library on this computer.
 
-**How Sheaf knows.** Once a day it asks GitHub's public address for this project what the latest version number is. That request says nothing about you or your sites. If GitHub cannot be reached, Sheaf tries again the next day and shows nothing in the meantime.
+**How Sheaf knows.** Once a day it asks GitHub's public address for this project what the latest version number is. Like any website you visit, GitHub sees your internet address and browser type; Sheaf adds nothing to that: no sign-in, no ID, no list of pages. If GitHub cannot be reached, Sheaf tries again the next day and shows nothing in the meantime.
 
 ## Versions
 
-Versions are numbered like 0.1.0. A bigger number is a newer version. What changed in each one is listed in [CHANGELOG.md](CHANGELOG.md), and every version can be downloaded from the [Releases page](https://github.com/Vishal-Kaul/sSheaf/releases).
+Versions are numbered like 0.1.0. A bigger number is a newer version. What changed in each one is listed in [CHANGELOG.md](CHANGELOG.md), and every version can be downloaded from the [Releases page](https://github.com/Vishal-Kaul/Sheaf/releases).
 
 ## Using it
 
@@ -100,7 +100,7 @@ Chrome shows a warning when you install: **"Read and change all your data on all
 
 **What Sheaf sends, and to whom.**
 
-- Once a day, Sheaf asks GitHub (`api.github.com`) for the latest Sheaf version number, so the library can tell you when there is an update. It sends nothing about you or your sites: no sign-in, no ID, no list of pages.
+- Once a day, Sheaf asks GitHub (`api.github.com`) for the latest Sheaf version number, so the library can tell you when there is an update. Like any website you visit, GitHub sees your internet address and browser type; Sheaf adds nothing to that: no sign-in, no ID, no list of pages.
 - Nothing else leaves your computer unless you press **Connect Google**. After that Sheaf also talks to Google, and only to Google: `accounts.google.com` to sign in, `sheets.googleapis.com` and `www.googleapis.com` for your one sheet.
 
 | Permission | Why |
@@ -134,7 +134,7 @@ No build step and no dependencies. Needs Node 22. The extension is the project f
 4. Commit, then tag the commit `vX.Y.Z` (for example `v0.2.0`) and push the tag.
 5. On GitHub, make a release from that tag and attach `dist/sheaf-vX.Y.Z.zip`. Leave "pre-release" unticked.
 
-Installed copies see the new release within a day and show the line in their library. Drafts and pre-releases are ignored.
+Installed copies see the new release within about a day and show the line in their library. Drafts and pre-releases are ignored.
 
 ## Licence
 
