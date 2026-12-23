@@ -8,7 +8,7 @@ It is free. There is no account to make and no Sheaf server: your library lives 
 
 ## Step-by-step guide
 
-From nothing to your first saved page takes about two minutes. Sheaf is not in the Chrome Web Store, so you install it from a folder. The pictures show Sheaf with a made-up sample library.
+From nothing to your first saved page takes about two minutes. Sheaf is not in the Chrome Web Store, so you install it from a folder. The pictures show Sheaf with a made-up sample library. If you are reading this file from inside the Sheaf folder and the pictures are missing, they are on [Sheaf's GitHub page](https://github.com/Vishal-Kaul/Sheaf#step-by-step-guide).
 
 ### 1. Download the zip
 
@@ -26,7 +26,7 @@ Type `chrome://extensions` in Chrome's address bar and press Enter. Turn on **De
 
 ### 4. Pin Sheaf to the toolbar
 
-Click the puzzle-piece icon at the top right of Chrome, find Sheaf in the list, and click the pin next to it. The Sheaf icon now stays in the toolbar.
+Look at the top right of Chrome. If the Sheaf icon is already there, skip this step. If not, click the puzzle-piece icon, find Sheaf in the list, and click the pin next to it, so the icon stays in the toolbar.
 
 ### 5. Save a page
 
@@ -50,7 +50,7 @@ Move the mouse over a row to open the page, copy its link, edit it or delete it.
 
 ### 7. Optional: connect Google
 
-Press **Connect Google** to keep your library in one Google Sheet in your own Drive, so a second computer and your phone have it too. Sheaf works fully without this.
+At the top of the library, press **Connect Google** to keep your library in one Google Sheet in your own Drive, so a second computer and your phone have it too. Sheaf works fully without this.
 
 ![The top of the library after connecting: the line reads Synced with Google · just now, with Open sheet and Disconnect at its right end](docs/screenshots/library-google-connected.png)
 
