@@ -643,7 +643,7 @@ test("popup, not connected: says the sites are on this computer only and offers 
   const asked = () => w(() => self.__fake.state.calls.length + self.__fake.state.windows + self.__fake.state.silentAttempts);
   const before = await asked();
   const popup = await openPopup();
-  assert.equal(await foot(popup), "Saved on this computer Connect Google");
+  assert.equal(await foot(popup), "Kept on this computer Connect Google");
   assert.equal(await popup.locator("#google button").count(), 1);
   assert.equal(await popup.locator("#google-text").getAttribute("role"), "status");
   const height = (await popup.locator("#google").boundingBox()).height;
@@ -693,7 +693,7 @@ test("popup: a sign-in that was cancelled is said the next time the popup or the
   const page = await open();
   assert.match(await line(page), NOT_CONNECTED);
   const later = await openPopup();
-  assert.equal(await foot(later), "Saved on this computer Connect Google");
+  assert.equal(await foot(later), "Kept on this computer Connect Google");
   await later.close();
   await page.close();
 
@@ -795,7 +795,7 @@ test("popup: the keyboard stays on the Google line through a cancelled sign-in, 
   await silent.goto(`chrome-extension://${env.extensionId}/popup/popup.html`);
   await silent.waitForSelector("[data-ready]");
   await silent.locator("#google button").click();
-  await waitFoot(silent, /^Saved on this computer Connect Google$/);
+  await waitFoot(silent, /^Kept on this computer Connect Google$/);
   await silent.close();
 });
 

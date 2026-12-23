@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from "../lib/config.js";
-import { displayLink, isSaveable } from "../lib/url-key.js";
+import { displayLink, isSaveable, normalizeUrl } from "../lib/url-key.js";
 import { shortcutKeys } from "../shared/shortcut.js";
 
 const $ = (id) => document.getElementById(id);
@@ -62,7 +62,7 @@ function googleView(s) {
   if (asked && !s?.connected && !s?.connectFailed) return { dot: "busy", text: "Connecting to Google…" };
   if (!s) return {};
   if (s.connecting) return { dot: "busy", text: "Connecting to Google…" };
-  if (!s.connected) return { text: s.connectFailed ? FAILED[s.connectFailed.error] || "Couldn't connect" : "Saved on this computer", connect: true };
+  if (!s.connected) return { text: s.connectFailed ? FAILED[s.connectFailed.error] || "Couldn't connect" : "Kept on this computer", connect: true };
   if (s.state === "needs-reconnect") return { dot: "alert", text: "Google sign-in needed", library: "Fix in library ↗" };
   if (s.paused) return { dot: "alert", text: "Sync paused", library: "Review in library ↗" };
   if (s.state === "offline" || s.state === "error") return { dot: "wait", text: "Not synced yet · will retry" };
@@ -143,14 +143,35 @@ async function init() {
   }
   // Saving leaves the tab open and this window too: the answer is shown here.
   primary.addEventListener("click", async () => {
+    const held = document.activeElement === primary; // the keyboard is on the button
     primary.disabled = true;
+    $("state").replaceChildren();
+    $("state").classList.remove("fail");
     const r = await ask({ type: "save-active", tabId });
     if (r?.record && (r.status === "saved" || r.status === "exists")) {
       saved = true;
-      showSaved(s.url, r.record);
+      // The tab went on to another page while this window was open: that page is the
+      // one saved, so its name and address are the ones shown.
+      let page = s;
+      if (normalizeUrl(s.url) !== r.record.key) {
+        const now = await ask({ type: "state-for-active", tabId });
+        page = now?.record?.key === r.record.key ? now : { title: r.record.name, url: r.record.url };
+      }
+      $("title").textContent = page.title || page.url || "";
+      // The window keeps its height and the word sits on the button's own line, so
+      // nothing jumps under the pointer.
+      $("state").style.minHeight = `${$("save").offsetHeight}px`;
+      $("state").classList.add("inplace");
+      showSaved(page.url, r.record);
+      // The button is gone: the keyboard moves to the one thing left to do.
+      if (held) $("library").focus();
     } else {
+      // Said where it is read out, in the place of the keys.
       primary.disabled = false;
-      $("keys").replaceChildren("Couldn’t save this page");
+      $("keys").hidden = true;
+      $("state").classList.add("fail");
+      $("state").replaceChildren("Couldn’t save this page");
+      if (held) primary.focus();
     }
   });
   renderGoogle(google);

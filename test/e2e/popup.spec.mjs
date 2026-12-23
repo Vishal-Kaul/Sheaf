@@ -184,7 +184,9 @@ test("the popup's button saves the page, leaves its tab open and says Saved in p
   const tabs = async () => (await worker.evaluate(() => chrome.tabs.query({}))).map((t) => [t.id, t.url, t.active]);
   const before = await tabs();
   const top = await popup.locator("#page").boundingBox();
-  await popup.evaluate(() => document.getElementById("primary").click());
+  const foot = await popup.locator("#google").boundingBox();
+  await popup.focus("#primary");
+  await popup.keyboard.press("Enter");
 
   // the popup stays, and says so where the button was
   await popup.waitForFunction(() => document.getElementById("state").innerText.trim() === "Saved");
@@ -197,6 +199,9 @@ test("the popup's button saves the page, leaves its tab open and says Saved in p
   assert.equal(await popup.locator("#primary").isVisible(), false);
   assert.equal(await popup.locator("#keys").isVisible(), false);
   assert.deepEqual(await popup.locator("#page").boundingBox(), top, "the page's lines did not move");
+  assert.deepEqual(await popup.locator("#google").boundingBox(), foot, "nor did the line at the foot: the window keeps its height");
+  // the button the keyboard was on is gone: the keyboard is on the link that is left
+  assert.equal(await popup.evaluate(() => document.activeElement.id), "library");
 
   // the tab: open, in front, same address, not reloaded, not scrolled; no tab closed or opened
   assert.equal(page.isClosed(), false);
@@ -226,10 +231,47 @@ test("a save that fails says so in the popup and leaves the button to try again"
   const popup = await openPopup(tabId);
   await page.goto("chrome://version"); // the tab went somewhere that cannot be saved
   await popup.evaluate(() => document.getElementById("primary").click());
-  await popup.waitForFunction(() => /Couldn’t save this page/.test(document.getElementById("keys").innerText));
+  await popup.focus("#primary");
+  await popup.keyboard.press("Enter");
+  // said in the line that is read out, where the keys were; the keys are not shown with it
+  await popup.waitForFunction(() => document.getElementById("state").innerText.trim() === "Couldn’t save this page");
+  assert.equal(await popup.getAttribute("#state", "role"), "status");
+  assert.equal(await popup.locator("#keys").isVisible(), false);
+  assert.equal(await popup.locator("#state .mark").count(), 0, "no tick on a save that failed");
   assert.equal(await popup.innerText("#primary"), "Save");
   assert.equal(await popup.locator("#primary").isEnabled(), true);
-  assert.equal(await text(popup, "#state"), "");
+  assert.equal(await popup.evaluate(() => document.activeElement.id), "primary", "the keyboard is still on the button");
   assert.equal(page.isClosed(), false);
   assert.equal((await worker.evaluate(() => self.__sheaf.store.all())).filter((r) => r.url === url).length, 0);
+  // the tab comes back to a page that can be saved: the same button now works
+  await page.goto(url);
+  await popup.keyboard.press("Enter");
+  await popup.waitForFunction(() => document.getElementById("state").innerText.trim() === "Saved");
+  assert.equal(await popup.locator("#state .mark").count(), 1);
+  assert.equal(await popup.locator("#state").evaluate((n) => n.classList.contains("fail")), false);
+  assert.equal((await worker.evaluate(() => self.__sheaf.store.all())).filter((r) => r.url === url).length, 1);
+});
+
+test("the tab went on to another page while the popup was open: the popup names the page that was saved", async () => {
+  const { context, worker, serverUrl } = env;
+  const page = await context.newPage();
+  const first = `${serverUrl}/portfolio.html?m9=moved`;
+  const second = `${serverUrl}/blog.html?m9=movedto`;
+  await page.goto(first);
+  const tabId = await tabIdFor(worker, first);
+  const popup = await openPopup(tabId);
+  const firstTitle = await page.title();
+  assert.equal(await popup.innerText("#title"), firstTitle);
+  await page.goto(second);
+  const secondTitle = await page.title();
+  assert.notEqual(secondTitle, firstTitle);
+  await popup.evaluate(() => document.getElementById("primary").click());
+  await popup.waitForFunction(() => document.getElementById("state").innerText.trim() === "Saved");
+  const all = await worker.evaluate(() => self.__sheaf.store.all());
+  assert.equal(all.filter((r) => r.url === first).length, 0);
+  const saved = all.find((r) => r.url === second);
+  assert.ok(saved, "the page the tab shows is the one saved");
+  assert.equal(await popup.innerText("#title"), secondTitle, "and the one named");
+  assert.equal(await text(popup, "#filed"), `Filed under ${saved.category} · ${saved.subcategory}`);
+  assert.equal(await popup.innerText("#meta"), `127.0.0.1:${new URL(serverUrl).port} · 1 visit`);
 });

@@ -50,6 +50,10 @@ header svg { flex: none; }
 /* ---- saved: the same mark as the note on the page, where the button was ---- */
 #state { margin: 0; padding: 16px 16px 0; display: flex; align-items: center; gap: 8px; font-weight: 500; }
 #state:empty { display: none; }
+/* just saved: on the middle line of the 40px button it takes the place of */
+#state.inplace { align-items: flex-start; padding-top: 27px; }
+/* a save that did not work: one plain line where the keys were */
+#state.fail { padding-top: 10px; justify-content: center; font-size: 12px; line-height: 20px; font-weight: 400; color: var(--color-ink-2); }
 #state .mark { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--color-accent); color: var(--color-on-ink); display: grid; place-items: center; }
 
 /* ---- Google: one line, the same height whatever it says ---- */
