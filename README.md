@@ -6,6 +6,62 @@ It is free. There is no account to make and no Sheaf server: your library lives 
 
 "Sheaf" is a placeholder name and may change.
 
+## Step-by-step guide
+
+From nothing to your first saved page takes about two minutes. Sheaf is not in the Chrome Web Store, so you install it from a folder. The pictures show Sheaf with a made-up sample library.
+
+### 1. Download the zip
+
+Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Under **Assets**, click the file whose name starts with `sheaf-v` (for example `sheaf-v0.1.1.zip`), not the ones called "Source code".
+
+### 2. Unzip it and keep the folder
+
+Double-click the zip (on Windows: right-click it and choose **Extract All**). Rename the folder to plain `Sheaf` and move it somewhere it can stay, such as Documents. Chrome runs Sheaf from this folder, so do not delete or move it later.
+
+### 3. Load the folder in Chrome
+
+Type `chrome://extensions` in Chrome's address bar and press Enter. Turn on **Developer mode** (top right), press **Load unpacked** (top left), and choose your `Sheaf` folder. A Sheaf card appears on the page.
+
+![Chrome's Extensions page with the Developer mode switch turned on at the top right, the Load unpacked button at the top left, and the Sheaf card below](docs/screenshots/install-load-unpacked.png)
+
+### 4. Pin Sheaf to the toolbar
+
+Click the puzzle-piece icon at the top right of Chrome, find Sheaf in the list, and click the pin next to it. The Sheaf icon now stays in the toolbar.
+
+### 5. Save a page
+
+On any page you want to keep, press **Option + Shift + S** on a Mac or **Alt + Shift + S** on Windows. Or click the Sheaf icon and press **Save and close**.
+
+<img src="docs/screenshots/popup-save.png" width="300" alt="The Sheaf popup on an article: the page's name, the line Will be filed under Blog · UX research, the Save and close button, the keys Option / Alt + Shift + S, and a Connect Google button">
+
+The page is saved and its tab closes. A short note on the next tab confirms it.
+
+![A dark note at the bottom of a web page that reads Saved · tab closed, with the saved page's name and category under it](docs/screenshots/saved-toast.png)
+
+### 6. Open your library
+
+Click the Sheaf icon and choose **Open library**. Every page you saved is listed, newest first. Search at the top, or click a category tab to narrow the list.
+
+![The Sheaf library listing twelve saved sites with their link, category and visit count, a search box, category tabs, and a Connect Google button at the top](docs/screenshots/library.png)
+
+Move the mouse over a row to open the page, copy its link, edit it or delete it.
+
+![A library row under the mouse showing four actions at its right end: Open, Copy link, Edit and Delete](docs/screenshots/library-row-actions.png)
+
+### 7. Optional: connect Google
+
+Press **Connect Google** to keep your library in one Google Sheet in your own Drive, so a second computer and your phone have it too. Sheaf works fully without this.
+
+![The top of the library after connecting: the line reads Synced with Google · just now, with Open sheet and Disconnect at its right end](docs/screenshots/library-google-connected.png)
+
+Google sign-in for Sheaf is still in a testing stage, so Google may answer "Access blocked". Nothing is wrong with your copy; see [Sync with Google](#sync-with-google-optional).
+
+### 8. Updating later
+
+When a newer version is out, the bottom of the library says so. Click **Download**, then follow the three steps under [Updating](#updating). Your saved pages stay.
+
+<img src="docs/screenshots/update-notice.png" width="640" alt="The bottom of the library, where the line Version 0.2.0 is available · Download · How to update is outlined">
+
 ## What it does
 
 - Press **Option / Alt + Shift + S** on any page (the first key is Option on a Mac, Alt on Windows). Sheaf saves it, files it into a category, and closes the tab.
@@ -16,19 +72,11 @@ It is free. There is no account to make and no Sheaf server: your library lives 
 
 ## Install
 
-Sheaf is not in the Chrome Web Store, so you install it from a folder. It takes about two minutes.
+The steps are in the [step-by-step guide](#step-by-step-guide) above. A few things worth knowing:
 
-1. Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Download the file whose name starts with `sheaf-v` (for example `sheaf-v0.1.0.zip`), not the ones called "Source code".
-2. Unzip it. Rename the unzipped folder to plain `Sheaf` and put it somewhere it can stay, such as your Documents folder. **Keep this folder.** Chrome runs Sheaf from it, so if you delete or move it, Sheaf stops working.
-3. In Chrome, go to `chrome://extensions`.
-4. Turn on **Developer mode** (top right).
-5. Click **Load unpacked**.
-6. Choose your `Sheaf` folder.
-7. Click the puzzle-piece icon in Chrome's toolbar and pin Sheaf, so the icon stays visible.
-
-Chrome may show a reminder about "developer mode extensions" when it starts. That is expected for extensions installed this way. Dismiss it.
-
-**Another way to download.** The green **Code** button at the top of this page, then **Download ZIP**, also works. Unzip it and choose the unzipped folder itself in step 6. There is no folder inside it to pick.
+- **Keep the folder.** Chrome runs Sheaf from the folder you chose, so if you delete or move it, Sheaf stops working.
+- **The reminder at start-up.** Chrome may show a reminder about "developer mode extensions" when it starts. That is expected for extensions installed this way. Dismiss it.
+- **Another way to download.** The green **Code** button at the top of this page, then **Download ZIP**, also works. Unzip it and choose the unzipped folder itself when you press **Load unpacked**. There is no folder inside it to pick.
 
 ## Updating
 
@@ -52,9 +100,9 @@ Versions are numbered like 0.1.0. A bigger number is a newer version. What chang
 
 **The shortcut.** Option / Alt + Shift + S saves the current tab and closes it. Sheaf shows the keys the same way everywhere, so they read right on a Mac and on Windows. To change the keys, go to `chrome://extensions/shortcuts` and set a new shortcut for Sheaf.
 
-**The icon.** Click it to see the page's name and the category it will be filed under, with one button, **Save and close**, and the shortcut keys under it. At the bottom is one line about Google: **Connect Google** if you have not connected, "Synced with Google" if you have. The icon shows when the current page is already saved.
+**The icon.** Its popup shows the page's name and the category it will be filed under. At the bottom is one line about Google: **Connect Google** if you have not connected, "Synced with Google" if you have. The icon itself shows when the current page is already saved.
 
-**The library.** Open it from the icon's popup, or right-click the icon and choose **Options**. Click a page's name to open it. Hover a row to copy its link, edit it, or delete it (in a narrow window, click the row instead).
+**The library.** Besides the icon's popup, you can open it by right-clicking the icon and choosing **Options**. Click a page's name to open it. In a narrow window, click a row to see its actions.
 
 **Categories.** Every page is filed as a main category and a subcategory, for example "Product · Productivity". The main categories are Portfolio, Blog, Product, Service and Other. You can change any page's category in the library; your choice is never overwritten afterwards.
 
@@ -124,7 +172,8 @@ No build step and no dependencies. Needs Node 22. The extension is the project f
 - Unit tests: `npm test`
 - Browser tests (need Playwright and Chromium installed): `npm run e2e`. This includes a check that 20,000 saved pages stay fast, and a check that the release zip loads.
 - The tests never use the network. Sync runs against an in-memory stand-in for Drive and Sheets (`test/fake-google.js`), and the version check is handed its answer.
-- Release zip: `node tools/release.mjs` writes `dist/sheaf-v<version>.zip`, without tests or tools.
+- Release zip: `node tools/release.mjs` writes `dist/sheaf-v<version>.zip`, without tests, tools or the README's pictures.
+- The pictures in the guide: `node tools/screenshots.mjs` takes them again from the real extension, with a made-up sample library, and writes them to `docs/screenshots/`. Run it when the look of Sheaf changes.
 
 **Cutting a release**
 
