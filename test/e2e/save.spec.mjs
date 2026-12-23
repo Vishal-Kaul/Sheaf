@@ -131,6 +131,31 @@ test("pressing the shortcut again says Already saved: no second entry, the same 
   await page.close();
 });
 
+test("the keys pressed twice in one go on a new page: one entry, and the note still says Saved", async () => {
+  const { context, worker, serverUrl } = env;
+  const page = await context.newPage();
+  const url = `${serverUrl}/portfolio.html?twice=1`;
+  await page.goto(url);
+  await page.bringToFront();
+  const tabId = await tabIdOf(worker, url);
+  await notes(worker);
+  await pressShortcut(worker);
+  await pressShortcut(worker);
+  await waitFor(() => page.locator("#sheaf-toast").count());
+  await sleep(600);
+  const saved = (await allRecords(worker)).filter((r) => r.url === url);
+  assert.equal(saved.length, 1);
+  assert.deepEqual(await notes(worker), [[tabId, "Saved", `${saved[0].name} — ${saved[0].category} · ${saved[0].subcategory}`]]);
+  assert.equal(await page.locator("#sheaf-toast").count(), 1);
+  // pressed again later, it is a question about a saved page and gets its answer
+  await sleep(1500);
+  await pressShortcut(worker);
+  await waitFor(async () => (await notes(worker)).some(([id, title]) => id === tabId && title === "Already saved"));
+  assert.equal((await allRecords(worker)).filter((r) => r.url === url).length, 1);
+  assert.equal(page.isClosed(), false);
+  await page.close();
+});
+
 test("visits are counted across same-tab navigation", async () => {
   const { context, worker, serverUrl } = env;
   const save = async (path) => {

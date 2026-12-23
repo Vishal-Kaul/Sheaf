@@ -44,7 +44,7 @@
       .b{min-width:0}
       .d{display:flex;color:#BDB7AA;font-weight:400;white-space:nowrap}
       .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
-      .c{flex:none;white-space:pre}
+      .c{flex:none;margin-left:.28em}
       @media (prefers-reduced-motion:reduce){.t{transition:none;transform:none}}`;
     const box = document.createElement("div");
     box.className = "t";
@@ -69,7 +69,7 @@
       if (both) {
         const second = document.createElement("span");
         second.className = "c";
-        second.textContent = ` — ${filed}`;
+        second.textContent = `— ${filed}`; // its gap is a margin: a name cut short leaves no double space
         sub.append(second);
       }
       body.append(sub);

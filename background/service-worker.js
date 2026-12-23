@@ -60,6 +60,8 @@ function readSignals(tab, ms) {
 //   override.signals: use these instead of reading the page
 //   override.tabId:   save this tab instead of the active one
 //   override.quiet:   show no note on the page (the popup says it itself)
+let justSaved = null; // { tabId, key, at }: the last first-time save that showed a note
+const SAME_PRESS_MS = 1500;
 async function saveActive(override) {
   const tab = override?.tabId != null ? await chrome.tabs.get(override.tabId).catch(() => null) : await activeTab();
   if (!tab) {
@@ -83,7 +85,11 @@ async function saveActive(override) {
   const showing = await recordForTab(tab.id);
   if (showing?.key === result.record.key) icon.flashDone(tab.id, showing);
   else refreshIcon(tab.id);
-  if (!override?.quiet) showToast(tab.id, toastFor(result.status, result.record)).catch(() => {});
+  // Keys pressed twice in one go: the "Saved" note is already up and stays as it is,
+  // not replaced a moment later by "Already saved".
+  const repeat = result.status === "exists" && justSaved?.tabId === tab.id && justSaved.key === result.record.key && Date.now() - justSaved.at < SAME_PRESS_MS;
+  if (result.status === "saved" && !override?.quiet) justSaved = { tabId: tab.id, key: result.record.key, at: Date.now() };
+  if (!override?.quiet && !repeat) showToast(tab.id, toastFor(result.status, result.record)).catch(() => {});
   return { status: result.status, record: result.record };
 }
 
