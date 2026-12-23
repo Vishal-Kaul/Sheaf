@@ -30,13 +30,15 @@ Look at the top right of Chrome. If the Sheaf icon is already there, skip this s
 
 ### 5. Save a page
 
-On any page you want to keep, press **Option + Shift + S** on a Mac or **Alt + Shift + S** on Windows. Or click the Sheaf icon and press **Save**.
+On any page you want to keep, press **Option + Shift + S** on a Mac or **Alt + Shift + S** on Windows. A short note at the bottom of the page says "Saved", then goes away by itself.
+
+![A dark note at the bottom of the saved web page that reads Saved, with the page's name and its category, Blog · Design, under it](docs/screenshots/saved-toast.png)
+
+Or click the Sheaf icon and press **Save**. The popup then says "Saved" and how the page is filed.
 
 <img src="docs/screenshots/popup-save.png" width="300" alt="The Sheaf popup on an article: the page's name, the line Will be filed under Blog · UX research, the Save button, the keys Option / Alt + Shift + S, and a Connect Google button">
 
-The page is saved and stays open, just as it was. A short note at the bottom of the page confirms it, then goes away by itself.
-
-![A dark note at the bottom of the saved web page that reads Saved, with the page's name and its category, Blog · Design, under it](docs/screenshots/saved-toast.png)
+Either way the page stays open, just as it was.
 
 ### 6. Open your library
 
@@ -86,7 +88,7 @@ Chrome only updates extensions from its Web Store by itself, so Sheaf tells you 
 2. Unzip the new file. Open the new folder, select everything in it, and move it into your `Sheaf` folder, the **same folder** you installed from. Choose **Replace** when asked. (Unzipping straight over that folder does the same thing, if your computer offers it.)
 3. Go to `chrome://extensions` and press the round reload arrow on the Sheaf card.
 
-The line goes away once the new version is running. The bottom of the library always shows which version you have, for example "Version 0.1.0".
+The line goes away once the new version is running. The bottom of the library always shows which version you have, for example "Version 0.2.0".
 
 **Your saved sites stay.** They are kept in Chrome's own storage for the extension, not in the folder, so replacing the files does not touch them. Do not press **Remove** on the Sheaf card, though: removing the extension is the one thing that deletes the library on this computer.
 
@@ -98,7 +100,7 @@ Versions are numbered like 0.1.0. A bigger number is a newer version. What chang
 
 ## Using it
 
-**The shortcut.** Option / Alt + Shift + S saves the page you are on. The tab stays open and nothing on the page changes: a short note at the bottom says "Saved", with the name and category it was filed under. Press the keys again on a saved page and the note says "Already saved"; nothing is saved twice. Sheaf shows the keys the same way everywhere, so they read right on a Mac and on Windows. To change the keys, go to `chrome://extensions/shortcuts` and set a new shortcut for Sheaf.
+**The shortcut.** Option / Alt + Shift + S saves the page you are on. The tab stays open and nothing on the page changes: a short note at the bottom says "Saved", with the name and category it was filed under. Press the keys again on a saved page and the note says "Already saved"; nothing is saved twice. Chrome's own pages, the Web Store and the library itself cannot be saved: the icon shows a red ✕ for a moment, and the popup says "This page can’t be saved". Sheaf shows the keys the same way everywhere, so they read right on a Mac and on Windows. To change the keys, go to `chrome://extensions/shortcuts` and set a new shortcut for Sheaf.
 
 **The icon.** Its popup shows the page's name and the category it will be filed under, with one **Save** button. Once the page is saved the popup says "Saved" and how it is filed; the tab stays open. At the bottom is one line about Google: **Connect Google** if you have not connected, "Synced with Google" if you have. The icon itself shows when the current page is already saved.
 
@@ -154,8 +156,8 @@ Chrome shows a warning when you install: **"Read and change all your data on all
 | Permission | Why |
 | --- | --- |
 | `storage`, `unlimitedStorage` | Keep your library on this computer, however big it grows |
-| `tabs` | Know the address and title of the page you save, show the "Saved" note on that page, and count visits to saved pages |
-| `activeTab`, `scripting` | Read the page you are saving (its title and description) to file it |
+| `tabs` | Know the address and title of the page you save, and count visits to saved pages |
+| `activeTab`, `scripting` | Read the page you are saving (its title and description) to file it, and show the "Saved" note on it |
 | Access to all websites | Hear the save keys on any page when Chrome has not assigned the shortcut. The same access lets Sheaf ask GitHub for the latest version number |
 | `alarms` | Write the weekly local backup file, check once a day for a new version, and sync every 20 minutes once you connect Google |
 | `downloads` | Write the local backup file and exports into your Downloads folder |
@@ -177,7 +179,7 @@ No build step and no dependencies. Needs Node 22. The extension is the project f
 
 **Cutting a release**
 
-1. Raise `version` in `manifest.json` (for example 0.1.0 to 0.2.0).
+1. Raise `version` in `manifest.json` (for example 0.2.0 to 0.3.0).
 2. Add an entry for it at the top of `CHANGELOG.md`.
 3. Run `npm test`, `npm run e2e` and `node tools/release.mjs`.
 4. Commit and push to `main`.

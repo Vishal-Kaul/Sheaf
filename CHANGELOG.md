@@ -7,6 +7,7 @@ What changed in each version of Sheaf, newest first. To get a version, see "Upda
 - Saving no longer closes the tab. Option / Alt + Shift + S now only saves: the page stays open, exactly as it was.
 - A short note at the bottom of the page you saved says "Saved", with the name and category it was filed under. Press the keys again on the same page and it says "Already saved"; nothing is saved twice.
 - The button in the toolbar popup now reads "Save". After you press it the popup stays and says "Saved" and how the page is filed. On a page you already saved, the popup says the same; the "Close tab" button is gone.
+- Until you connect Google, the line at the bottom of the popup reads "Kept on this computer", so it is not mistaken for the "Saved" above it.
 - The toolbar icon shows the saved mark on that tab straight away.
 - If you gave the shortcut your own keys, they are kept.
 
