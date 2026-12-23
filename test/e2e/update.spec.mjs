@@ -10,7 +10,8 @@ import { REPO, HOW_TO_UPDATE_URL } from "../../lib/config.js";
 const SHOTS = process.env.SHEAF_SHOTS || "";
 const manifest = JSON.parse(fs.readFileSync(new URL("../../manifest.json", import.meta.url), "utf8"));
 const INSTALLED = manifest.version;
-const NEWER = "0.2.0";
+// One minor version above whatever is installed, so raising the version never breaks this.
+const NEWER = INSTALLED.replace(/^(\d+)\.(\d+)\..*$/, (_, major, minor) => `${major}.${Number(minor) + 1}.0`);
 const RELEASE = `https://github.com/${REPO}/releases/tag/v${NEWER}`;
 const NOTICE = `Version ${NEWER} is available · Download · How to update`;
 

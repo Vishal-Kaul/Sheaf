@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatShortcut, isMac, getShortcut, shortcutKeys, DEFAULT_KEYS, SHORTCUTS_URL } from "../shared/shortcut.js";
+import { formatShortcut, isMac, getShortcut, shortcutKeys, DEFAULT_KEYS, SHORTCUTS_URL, SAVE_COMMAND } from "../shared/shortcut.js";
 
 test("formatShortcut leaves the keys as Chrome reports them off the Mac", () => {
   assert.equal(formatShortcut("Alt+Shift+S", false), "Alt+Shift+S");
@@ -30,7 +30,18 @@ test("isMac reads userAgentData first, then platform", () => {
   assert.equal(isMac(undefined), false);
 });
 
-test("getShortcut reads the save-and-close command and never throws", async () => {
+// The command keeps its first id, "save-and-close": renaming it would wipe the keys
+// people have assigned. Saving no longer closes anything, and nothing a person reads says so.
+test("the command keeps its id, and its words say only that it saves", async () => {
+  const fs = await import("node:fs");
+  const manifest = JSON.parse(fs.readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(manifest.commands), ["save-and-close"]);
+  assert.equal(SAVE_COMMAND, "save-and-close");
+  assert.equal(manifest.commands["save-and-close"].description, "Save this page");
+  assert.deepEqual(manifest.commands["save-and-close"].suggested_key, { default: "Alt+Shift+S", mac: "Alt+Shift+S" });
+});
+
+test("getShortcut reads the save command and never throws", async () => {
   const cmds = (list) => ({ getAll: async () => list });
   const win = { platform: "Win32" };
   assert.equal(await getShortcut(cmds([{ name: "_execute_action", shortcut: "Ctrl+B" }, { name: "save-and-close", shortcut: "Alt+Shift+S" }]), win), "Alt+Shift+S");
