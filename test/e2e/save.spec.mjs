@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { launch, allRecords } from "./fixtures.mjs";
 
 let env;
@@ -153,6 +154,36 @@ test("the keys pressed twice in one go on a new page: one entry, and the note st
   await waitFor(async () => (await notes(worker)).some(([id, title]) => id === tabId && title === "Already saved"));
   assert.equal((await allRecords(worker)).filter((r) => r.url === url).length, 1);
   assert.equal(page.isClosed(), false);
+  await page.close();
+});
+
+test("a long name in the note is cut to fit: the dash follows it at the same small gap, and the category is whole", async () => {
+  const { context, serverUrl } = env;
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 420, height: 300 });
+  await page.goto(`${serverUrl}/blog.html?gap=1`);
+  // The note's own code, run in the page with its sealed root left open so it can be measured.
+  const src = fs.readFileSync(new URL("../../content/key.js", import.meta.url), "utf8").replace('mode: "closed"', 'mode: "open"');
+  const measure = (name) => page.evaluate(({ src, name }) => {
+    let listener;
+    window.chrome = { runtime: { sendMessage: async () => ({}), onMessage: { addListener: (f) => { listener = f; } } } };
+    delete globalThis.__sheafKey;
+    (0, eval)(src);
+    listener({ type: "sheaf-toast", title: "Saved", detail: `${name} — Blog · Design`, name, filed: "Blog · Design" });
+    const root = document.getElementById("sheaf-toast").shadowRoot;
+    const [n, c, t] = [".n", ".c", ".t"].map((q) => root.querySelector(q));
+    const out = { name: n.textContent, filed: c.textContent, gap: c.getBoundingClientRect().left - n.getBoundingClientRect().right, fits: n.scrollWidth <= n.clientWidth, left: t.getBoundingClientRect().left, right: innerWidth - t.getBoundingClientRect().right };
+    document.getElementById("sheaf-toast").remove();
+    return out;
+  }, { src, name });
+  const short = await measure("Progressive Disclosure");
+  assert.equal(short.name, "Progressive Disclosure");
+  const long = await measure("A very long page name that goes on and on and on past the end of the note");
+  assert.match(long.name, /^A very long page name.*…$/);
+  assert.equal(long.filed, "— Blog · Design");
+  assert.ok(long.fits, "the cut name fits its box");
+  assert.ok(Math.abs(long.gap - short.gap) < 0.5 && short.gap > 2 && short.gap < 6, `gaps ${short.gap} and ${long.gap}`);
+  assert.ok(long.left >= 16 && long.right >= 16, "the note stays inside the window");
   await page.close();
 });
 

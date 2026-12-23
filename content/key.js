@@ -52,6 +52,7 @@
     const mark = document.createElement("span");
     mark.className = "m";
     mark.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5.2 4.2 7.4 8 3" stroke="#FBFAF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    let fit = () => {};
     const body = document.createElement("div");
     body.className = "b";
     const head = document.createElement("div");
@@ -69,7 +70,15 @@
       if (both) {
         const second = document.createElement("span");
         second.className = "c";
-        second.textContent = `— ${filed}`; // its gap is a margin: a name cut short leaves no double space
+        second.textContent = `— ${filed}`;
+        // Cut letter by letter until it fits, so the dash follows the name at one even gap.
+        fit = () => {
+          const letters = Array.from(name);
+          while (first.scrollWidth > first.clientWidth && letters.length > 1) {
+            letters.pop();
+            first.textContent = `${letters.join("").trimEnd()}…`;
+          }
+        };
         sub.append(second);
       }
       body.append(sub);
@@ -77,6 +86,7 @@
     box.append(mark, body);
     root.append(style, box);
     document.documentElement.append(host);
+    fit();
     requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("in")));
     setTimeout(() => box.classList.remove("in"), 2800);
     setTimeout(() => host.remove(), 3100);
