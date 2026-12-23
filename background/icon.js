@@ -23,7 +23,7 @@ async function activeTabId() {
   }
 }
 
-// Every icon and badge call stands alone: one failing (tab closed meanwhile,
+// Every icon and badge call stands alone: one failing (the tab went away meanwhile,
 // icon file unreadable) must not stop the others.
 async function quiet(call) {
   try {
@@ -65,16 +65,20 @@ async function showCurrent() {
   return now;
 }
 
-export function flashDone() {
+// Just saved: the tick goes up on the saved tab at once, with its visit count, and
+// gives way to the plain saved icon after a moment.
+export function flashDone(tabId, record) {
   return inOrder(async () => {
-    const tabId = await activeTabId();
+    if (tabId == null) return;
     clearTimeout(doneTimer);
-    doneTab = tabId ?? null;
-    await setIcon(tabId, "done");
+    const earlier = doneTab;
+    doneTab = tabId;
+    await Promise.all([setIcon(tabId, "done"), record ? setBadge(tabId, badgeText(record.visits), "#1C1B18") : null]);
+    // A tick still up on another tab loses its timer here: put that tab back now.
+    if (earlier != null && earlier !== tabId) await paint(earlier, await resolver(earlier).catch(() => null));
     doneTimer = setTimeout(async () => {
       doneTab = null;
-      if (tabId == null) await inOrder(() => setIcon(null, "idle"));
-      await showCurrent();
+      await showFor(tabId, await resolver(tabId).catch(() => null));
     }, DONE_MS);
   });
 }

@@ -23,9 +23,9 @@
     send({ type: "page-shortcut" });
   }, true);
 
-  // A short note after a save. It shows on the tab left in front once the saved
-  // tab has closed, in a closed shadow root so the page's styles cannot touch it.
-  const showToast = (title, detail) => {
+  // A short note after a save, on the page that was saved. It lives in a sealed
+  // shadow root so the page's styles cannot touch it, and takes no clicks or focus.
+  const showToast = (title, detail, name, filed) => {
     if (window.top !== window || !document.documentElement) return;
     document.getElementById("sheaf-toast")?.remove();
     const host = document.createElement("div");
@@ -42,7 +42,9 @@
       .t.in{opacity:1;transform:none}
       .m{flex:none;width:18px;height:18px;border-radius:50%;background:#C93A22;display:grid;place-items:center}
       .b{min-width:0}
-      .d{color:#BDB7AA;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .d{display:flex;color:#BDB7AA;font-weight:400;white-space:nowrap}
+      .n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+      .c{flex:none;white-space:pre}
       @media (prefers-reduced-motion:reduce){.t{transition:none;transform:none}}`;
     const box = document.createElement("div");
     box.className = "t";
@@ -58,7 +60,18 @@
     if (detail) {
       const sub = document.createElement("div");
       sub.className = "d";
-      sub.textContent = detail;
+      // A long name is cut short; how the page is filed is always read whole.
+      const both = name && filed;
+      const first = document.createElement("span");
+      first.className = "n";
+      first.textContent = both ? name : detail;
+      sub.append(first);
+      if (both) {
+        const second = document.createElement("span");
+        second.className = "c";
+        second.textContent = ` — ${filed}`;
+        sub.append(second);
+      }
       body.append(sub);
     }
     box.append(mark, body);
@@ -70,7 +83,10 @@
   };
   try {
     chrome.runtime.onMessage.addListener((msg) => {
-      if (msg?.type === "sheaf-toast" && typeof msg.title === "string") showToast(msg.title, typeof msg.detail === "string" ? msg.detail : "");
+      if (msg?.type === "sheaf-toast" && typeof msg.title === "string") {
+        const text = (v) => (typeof v === "string" ? v : "");
+        showToast(msg.title, text(msg.detail), text(msg.name), text(msg.filed));
+      }
     });
   } catch {
     // extension reloaded under this page

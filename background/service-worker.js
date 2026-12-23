@@ -7,9 +7,9 @@ import { categorizeByRules } from "../lib/categorize.js";
 import { rekey } from "../lib/rekey.js";
 import { migrate } from "../lib/migrate.js";
 import { readPage } from "../content/read-page.js";
-import { readWithTimeout, signalsFor, closeSavedTab } from "../lib/save-tab.js";
+import { readWithTimeout, signalsFor } from "../lib/save-tab.js";
 import * as icon from "./icon.js";
-import { getShortcut } from "../shared/shortcut.js";
+import { getShortcut, SAVE_COMMAND } from "../shared/shortcut.js";
 import { toastFor } from "../lib/toast.js";
 import { refineWithAi } from "./ai-bridge.js";
 import { runBackup, ensureAlarm, firstBackupDue, BACKUP_ALARM, FIRST_BACKUP_ALARM } from "./backup.js";
@@ -52,11 +52,14 @@ function readSignals(tab, ms) {
   }, ms);
 }
 
-// `override` is a test-only seam: headless Playwright cannot press the extension
-// shortcut, so activeTab is never granted and executeScript is refused. The real
+// Saves the page a tab shows and leaves the tab exactly as it is: not closed, not
+// reloaded, not brought forward.
+// `override` is a seam for the tests and the popup: headless Playwright cannot press the
+// extension shortcut, so activeTab is never granted and executeScript is refused. The real
 // command path always calls saveActive() with no argument.
 //   override.signals: use these instead of reading the page
 //   override.tabId:   save this tab instead of the active one
+//   override.quiet:   show no note on the page (the popup says it itself)
 async function saveActive(override) {
   const tab = override?.tabId != null ? await chrome.tabs.get(override.tabId).catch(() => null) : await activeTab();
   if (!tab) {
@@ -75,25 +78,19 @@ async function saveActive(override) {
     refineWithAi(result.record.key, signals, { store, serial });
     firstBackupDue(store).then((due) => due && backupNow()).catch((e) => console.error(e));
   }
-  // The tab may have moved on while the page was being read: re-read it and
-  // close it only if it still shows the page that is now in the library.
-  const closed = await closeSavedTab(chrome.tabs, tab.id, result.record.key);
-  if (closed === "moved") refreshIcon(tab.id);
-  else icon.flashDone();
-  showToast(toastFor(result.status, closed, result.record), closed === "pinned" ? tab.id : null, tab.windowId).catch(() => {});
-  return { status: result.status, tab: closed };
+  // The icon on the saved tab says so at once. If the tab went on to another page while
+  // this one was being read, it shows what is true of the page it has now.
+  const showing = await recordForTab(tab.id);
+  if (showing?.key === result.record.key) icon.flashDone(tab.id, showing);
+  else refreshIcon(tab.id);
+  if (!override?.quiet) showToast(tab.id, toastFor(result.status, result.record)).catch(() => {});
+  return { status: result.status, record: result.record };
 }
 
-// Tells the user what just happened, on the tab now in front (the saved one is
-// gone). Pages Chrome keeps extensions out of (New Tab, chrome://) show nothing;
-// the toolbar icon's done mark still does.
-async function showToast(toast, tabId, windowId) {
+// Tells the user what just happened, on the tab that was saved and no other. Pages
+// Chrome keeps extensions out of show nothing; the toolbar icon still does.
+async function showToast(tabId, toast) {
   if (!toast) return;
-  if (tabId == null) {
-    await new Promise((r) => setTimeout(r, 120)); // let Chrome bring the next tab forward
-    tabId = (await chrome.tabs.query({ active: true, windowId }))[0]?.id;
-  }
-  if (tabId == null) return;
   const msg = { type: "sheaf-toast", ...toast };
   try {
     await chrome.tabs.sendMessage(tabId, msg, { frameId: 0 });
@@ -157,7 +154,7 @@ function countVisit(tabId, url) {
 }
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command !== "save-and-close") return;
+  if (command !== SAVE_COMMAND) return;
   saveActive().catch((e) => {
     console.error(e);
     icon.flashError();
@@ -304,7 +301,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
   if (msg?.type === "page-shortcut") {
     // Always the tab the keys were pressed in, never "the active tab": if that tab
-    // is already gone, nothing else may be saved or closed in its place.
+    // is already gone, nothing else may be saved in its place.
     const tabId = sender?.tab?.id;
     if (tabId == null) return false;
     pageKeysActive()
@@ -313,7 +310,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return false;
   }
   if (msg?.type === "save-active") {
-    saveActive().then(sendResponse, (e) => {
+    // The popup's button. The popup shows the result itself, so the page gets no note.
+    // Naming a tab is for the extension's own pages only.
+    const tabId = fromOwnPage(sender) && Number.isInteger(msg.tabId) ? msg.tabId : undefined;
+    saveActive({ ...(tabId == null ? {} : { tabId }), quiet: true }).then(sendResponse, (e) => {
       console.error(e);
       icon.flashError();
       sendResponse({ status: "error" });

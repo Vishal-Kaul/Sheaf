@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readWithTimeout, signalsFor, closeSavedTab } from "../lib/save-tab.js";
+import * as saveTab from "../lib/save-tab.js";
+import { readWithTimeout, signalsFor } from "../lib/save-tab.js";
 
 const never = () => new Promise(() => {});
 
@@ -34,52 +35,6 @@ test("page signals with an empty title borrow the tab title", () => {
   assert.equal(signalsFor(tab, { url: "https://a.com/other", title: "" }).title, "");
 });
 
-function fakeTabs(tabs) {
-  const calls = [];
-  return {
-    calls,
-    async get(id) {
-      const t = tabs.find((x) => x.id === id);
-      if (!t) throw new Error("No tab with id");
-      return t;
-    },
-    async query({ windowId }) { return tabs.filter((t) => t.windowId === windowId); },
-    async create(props) { calls.push(["create", props]); tabs.push({ id: 99, windowId: props.windowId, url: "chrome://newtab/" }); },
-    async remove(id) { calls.push(["remove", id]); },
-  };
-}
-
-test("closes the tab when it still shows the saved page", async () => {
-  const api = fakeTabs([{ id: 1, windowId: 7, url: "https://a.com/x?utm_source=n" }, { id: 2, windowId: 7, url: "https://b.com/" }]);
-  assert.equal(await closeSavedTab(api, 1, "https://a.com/x"), "closed");
-  assert.deepEqual(api.calls, [["remove", 1]]);
-});
-
-test("does not close a tab that has moved to another page", async () => {
-  const api = fakeTabs([{ id: 1, windowId: 7, url: "https://a.com/other" }, { id: 2, windowId: 7, url: "https://b.com/" }]);
-  assert.equal(await closeSavedTab(api, 1, "https://a.com/x"), "moved");
-  assert.deepEqual(api.calls, []);
-});
-
-test("does not close a different hash route", async () => {
-  const api = fakeTabs([{ id: 1, windowId: 7, url: "https://a.com/#/projects/beta" }, { id: 2, windowId: 7, url: "https://b.com/" }]);
-  assert.equal(await closeSavedTab(api, 1, "https://a.com/#/projects/alpha"), "moved");
-  assert.deepEqual(api.calls, []);
-});
-
-test("a pinned tab is kept", async () => {
-  const api = fakeTabs([{ id: 1, windowId: 7, url: "https://a.com/x", pinned: true }, { id: 2, windowId: 7, url: "https://b.com/" }]);
-  assert.equal(await closeSavedTab(api, 1, "https://a.com/x"), "pinned");
-  assert.deepEqual(api.calls, []);
-});
-
-test("the last tab in a window gets a new tab first so the window stays", async () => {
-  const api = fakeTabs([{ id: 1, windowId: 7, url: "https://a.com/x" }, { id: 2, windowId: 8, url: "https://b.com/" }]);
-  assert.equal(await closeSavedTab(api, 1, "https://a.com/x"), "closed");
-  assert.deepEqual(api.calls, [["create", { windowId: 7 }], ["remove", 1]]);
-});
-
-test("a tab that is already gone is reported as gone", async () => {
-  const api = fakeTabs([]);
-  assert.equal(await closeSavedTab(api, 1, "https://a.com/x"), "gone");
+test("saving has no step that closes, moves or reloads a tab", () => {
+  assert.deepEqual(Object.keys(saveTab).sort(), ["READ_MS", "readWithTimeout", "signalsFor"]);
 });
