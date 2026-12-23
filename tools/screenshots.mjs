@@ -31,7 +31,7 @@ const SITES = [
   ["https://www.nngroup.com/articles/ten-usability-heuristics/", "10 Usability Heuristics for User Interface Design", "Blog", "UX research", 14, 0.01],
   ["https://www.figma.com/", "Figma: The Collaborative Interface Design Tool", "Product", "Design tool", 42, 0.2],
   ["https://linear.app/", "Linear – Plan and build products", "Product", "Productivity", 27, 1],
-  ["https://www.nngroup.com/articles/progressive-disclosure/", "Progressive Disclosure", "Blog", "UX research", 6, 2],
+  ["https://www.nngroup.com/articles/progressive-disclosure/", "Progressive Disclosure", "Blog", "Design", 6, 2],
   ["https://m3.material.io/", "Material Design 3", "Other", "UI reference", 19, 3],
   ["https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout", "CSS grid layout - MDN Web Docs", "Other", "Docs", 31, 4],
   ["https://www.notion.com/", "Notion – The connected workspace", "Product", "Productivity", 11, 6],
@@ -42,7 +42,7 @@ const SITES = [
   ["https://www.awwwards.com/", "Awwwards - Website Awards", "Other", "Inspiration", 5, 30],
 ];
 
-// The page behind the popup and the toast: a plain stand-in served at the first sample
+// The pages behind the popup and the toast: a plain stand-in served at a sample
 // address, so the popup shows a real-looking site name without any site being visited.
 const ARTICLE_URL = SITES[0][0];
 const NEXT_URL = SITES[3][0];
@@ -140,20 +140,22 @@ async function main() {
       await popup.close();
     }
 
-    // c. the note on the next tab after a save: "Saved · tab closed"
+    // c. the note on the next tab after a save: "Saved · tab closed". The page saved here has
+    // a short name, so the whole second line (name and category) fits in the note.
     {
-      const next = await context.newPage();
-      await next.setViewportSize({ width: 760, height: 300 });
-      await next.goto(NEXT_URL);
-      await reading.bringToFront();
-      const signals = { url: ARTICLE_URL, title: SITES[0][1], description: "", ogType: "article" };
-      const toast = next.waitForSelector("#sheaf-toast", { state: "attached" });
-      await w((o) => self.__sheaf.saveActive(o), { tabId, signals });
+      const saving = await context.newPage();
+      await saving.goto(NEXT_URL);
+      const savingId = await w(async (u) => (await chrome.tabs.query({})).find((t) => t.url === u)?.id, NEXT_URL);
+      await reading.setViewportSize({ width: 760, height: 300 });
+      await saving.bringToFront();
+      const signals = { url: NEXT_URL, title: SITES[3][1], description: "", ogType: "article" };
+      const toast = reading.waitForSelector("#sheaf-toast", { state: "attached" });
+      await w((o) => self.__sheaf.saveActive(o), { tabId: savingId, signals });
       await toast;
-      await next.bringToFront();
+      await reading.bringToFront();
       await sleep(400); // the note fades in
-      await save("saved-toast", next);
-      await next.close();
+      await save("saved-toast", reading);
+      await reading.close();
     }
 
     // The sample library: a dozen well-known sites with made-up visit counts.
