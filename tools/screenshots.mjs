@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.resolve(process.argv[2] || path.join(root, "docs", "screenshots"));
 const ACCENT = "#C93A22";
-const NEWER = "0.2.0"; // the version the update notice offers in its picture
+const NEWER = "0.3.0"; // the version the update notice offers in its picture
 const SCALE = 2; // twice the pixels, so the pictures stay sharp on dense screens
 const DAY = 86400000;
 const WIDTH = 980; // the library's window, in CSS pixels: about the narrowest that keeps its wide layout, so the text stays large in the README
@@ -42,7 +42,7 @@ const SITES = [
   ["https://www.awwwards.com/", "Awwwards - Website Awards", "Other", "Inspiration", 5, 30],
 ];
 
-// The pages behind the popup and the toast: a plain stand-in served at a sample
+// The pages behind the popup and the note: a plain stand-in served at a sample
 // address, so the popup shows a real-looking site name without any site being visited.
 const ARTICLE_URL = SITES[0][0];
 const NEXT_URL = SITES[3][0];
@@ -140,22 +140,21 @@ async function main() {
       await popup.close();
     }
 
-    // c. the note on the next tab after a save: "Saved · tab closed". The page saved here has
-    // a short name, so the whole second line (name and category) fits in the note.
+    // c. the note on the page that was just saved: "Saved", then its name and category.
+    // The page saved here has a short name, so the whole second line fits in the note.
     {
+      await reading.close();
       const saving = await context.newPage();
+      await saving.setViewportSize({ width: 760, height: 300 });
       await saving.goto(NEXT_URL);
       const savingId = await w(async (u) => (await chrome.tabs.query({})).find((t) => t.url === u)?.id, NEXT_URL);
-      await reading.setViewportSize({ width: 760, height: 300 });
-      await saving.bringToFront();
       const signals = { url: NEXT_URL, title: SITES[3][1], description: "", ogType: "article" };
-      const toast = reading.waitForSelector("#sheaf-toast", { state: "attached" });
+      const toast = saving.waitForSelector("#sheaf-toast", { state: "attached" });
       await w((o) => self.__sheaf.saveActive(o), { tabId: savingId, signals });
       await toast;
-      await reading.bringToFront();
       await sleep(400); // the note fades in
-      await save("saved-toast", reading);
-      await reading.close();
+      await save("saved-toast", saving);
+      await saving.close();
     }
 
     // The sample library: a dozen well-known sites with made-up visit counts.

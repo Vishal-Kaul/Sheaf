@@ -1,6 +1,6 @@
 # Sheaf
 
-Sheaf is a Chrome extension that saves the web pages you want to keep, files each one into a category, and keeps a searchable library of them. Press one shortcut on any tab: the page is saved and the tab closes.
+Sheaf is a Chrome extension that saves the web pages you want to keep, files each one into a category, and keeps a searchable library of them. Press one shortcut on any page: it is saved, and the page stays open in front of you.
 
 It is free. There is no account to make and no Sheaf server: your library lives in your own browser.
 
@@ -12,7 +12,7 @@ From nothing to your first saved page takes about two minutes. Sheaf is not in t
 
 ### 1. Download the zip
 
-Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Under **Assets**, click the file whose name starts with `sheaf-v` (for example `sheaf-v0.1.1.zip`), not the ones called "Source code".
+Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Under **Assets**, click the file whose name starts with `sheaf-v` (for example `sheaf-v0.2.0.zip`), not the ones called "Source code".
 
 ### 2. Unzip it and keep the folder
 
@@ -30,13 +30,13 @@ Look at the top right of Chrome. If the Sheaf icon is already there, skip this s
 
 ### 5. Save a page
 
-On any page you want to keep, press **Option + Shift + S** on a Mac or **Alt + Shift + S** on Windows. Or click the Sheaf icon and press **Save and close**.
+On any page you want to keep, press **Option + Shift + S** on a Mac or **Alt + Shift + S** on Windows. Or click the Sheaf icon and press **Save**.
 
-<img src="docs/screenshots/popup-save.png" width="300" alt="The Sheaf popup on an article: the page's name, the line Will be filed under Blog · UX research, the Save and close button, the keys Option / Alt + Shift + S, and a Connect Google button">
+<img src="docs/screenshots/popup-save.png" width="300" alt="The Sheaf popup on an article: the page's name, the line Will be filed under Blog · UX research, the Save button, the keys Option / Alt + Shift + S, and a Connect Google button">
 
-The page is saved and its tab closes. A short note on the next tab confirms it.
+The page is saved and stays open, just as it was. A short note at the bottom of the page confirms it, then goes away by itself.
 
-![A dark note at the bottom of a web page that reads Saved · tab closed, with the saved page's name and category under it](docs/screenshots/saved-toast.png)
+![A dark note at the bottom of the saved web page that reads Saved, with the page's name and its category, Blog · Design, under it](docs/screenshots/saved-toast.png)
 
 ### 6. Open your library
 
@@ -60,11 +60,11 @@ Google sign-in for Sheaf is still in a testing stage, so Google may answer "Acce
 
 When a newer version is out, the bottom of the library says so. Click **Download**, then follow the three steps under [Updating](#updating). Your saved pages stay.
 
-<img src="docs/screenshots/update-notice.png" width="640" alt="The bottom of the library, where the line Version 0.2.0 is available · Download · How to update is outlined">
+<img src="docs/screenshots/update-notice.png" width="640" alt="The bottom of the library, where the line Version 0.3.0 is available · Download · How to update is outlined">
 
 ## What it does
 
-- Press **Option / Alt + Shift + S** on any page (the first key is Option on a Mac, Alt on Windows). Sheaf saves it, files it into a category, and closes the tab.
+- Press **Option / Alt + Shift + S** on any page (the first key is Option on a Mac, Alt on Windows). Sheaf saves it and files it into a category. The page stays open; a short note on it says "Saved".
 - Click the toolbar icon to see how the page will be filed, save it with one button, or open your library.
 - Your library lists every saved page, 50 per page, newest first. You can search, sort by any column, and filter by category.
 - Sheaf counts how many times you come back to a page you saved.
@@ -80,7 +80,7 @@ The steps are in the [step-by-step guide](#step-by-step-guide) above. A few thin
 
 ## Updating
 
-Chrome only updates extensions from its Web Store by itself, so Sheaf tells you instead. When a new version is out, a line at the bottom of the library reads "Version 0.2.0 is available · Download · How to update". Then:
+Chrome only updates extensions from its Web Store by itself, so Sheaf tells you instead. When a new version is out, a line at the bottom of the library reads "Version 0.3.0 is available · Download · How to update". Then:
 
 1. Click **Download** (or open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest)) and download the file whose name starts with `sheaf-v` (not the ones called "Source code").
 2. Unzip the new file. Open the new folder, select everything in it, and move it into your `Sheaf` folder, the **same folder** you installed from. Choose **Replace** when asked. (Unzipping straight over that folder does the same thing, if your computer offers it.)
@@ -98,9 +98,9 @@ Versions are numbered like 0.1.0. A bigger number is a newer version. What chang
 
 ## Using it
 
-**The shortcut.** Option / Alt + Shift + S saves the current tab and closes it. Sheaf shows the keys the same way everywhere, so they read right on a Mac and on Windows. To change the keys, go to `chrome://extensions/shortcuts` and set a new shortcut for Sheaf.
+**The shortcut.** Option / Alt + Shift + S saves the page you are on. The tab stays open and nothing on the page changes: a short note at the bottom says "Saved", with the name and category it was filed under. Press the keys again on a saved page and the note says "Already saved"; nothing is saved twice. Sheaf shows the keys the same way everywhere, so they read right on a Mac and on Windows. To change the keys, go to `chrome://extensions/shortcuts` and set a new shortcut for Sheaf.
 
-**The icon.** Its popup shows the page's name and the category it will be filed under. At the bottom is one line about Google: **Connect Google** if you have not connected, "Synced with Google" if you have. The icon itself shows when the current page is already saved.
+**The icon.** Its popup shows the page's name and the category it will be filed under, with one **Save** button. Once the page is saved the popup says "Saved" and how it is filed; the tab stays open. At the bottom is one line about Google: **Connect Google** if you have not connected, "Synced with Google" if you have. The icon itself shows when the current page is already saved.
 
 **The library.** Besides the icon's popup, you can open it by right-clicking the icon and choosing **Options**. Click a page's name to open it. In a narrow window, click a row to see its actions.
 
@@ -154,7 +154,7 @@ Chrome shows a warning when you install: **"Read and change all your data on all
 | Permission | Why |
 | --- | --- |
 | `storage`, `unlimitedStorage` | Keep your library on this computer, however big it grows |
-| `tabs` | Know the address and title of the page you save, close it after saving, and count visits to saved pages |
+| `tabs` | Know the address and title of the page you save, show the "Saved" note on that page, and count visits to saved pages |
 | `activeTab`, `scripting` | Read the page you are saving (its title and description) to file it |
 | Access to all websites | Hear the save keys on any page when Chrome has not assigned the shortcut. The same access lets Sheaf ask GitHub for the latest version number |
 | `alarms` | Write the weekly local backup file, check once a day for a new version, and sync every 20 minutes once you connect Google |
