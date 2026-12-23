@@ -6,7 +6,8 @@ import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EXCLUDE = new Set(["test", "tools", "dist", "node_modules", "package.json", "package-lock.json", ".gitignore"]);
+// docs/ holds the README's pictures: GitHub shows them, the extension does not need them.
+const EXCLUDE = new Set(["test", "tools", "dist", "docs", "node_modules", "package.json", "package-lock.json", ".gitignore"]);
 
 // The Google connection test page is a developer's tool: opened, it signs in and makes a
 // sheet of its own in the user's Drive.

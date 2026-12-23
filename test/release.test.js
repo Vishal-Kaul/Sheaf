@@ -23,6 +23,22 @@ test("the release is the extension and its notes: no hidden folders, no develope
   assert.deepEqual(files.filter((f) => /^(tools|dist|node_modules)\//.test(f) || /^package(-lock)?\.json$/.test(f)), []);
 });
 
+test("the README's pictures are in the project and stay out of the release", () => {
+  const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+  const pictures = [
+    ...[...readme.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)].map((m) => ({ alt: m[1], file: m[2] })),
+    ...[...readme.matchAll(/<img src="([^"]+)"[^>]*alt="([^"]*)"/g)].map((m) => ({ alt: m[2], file: m[1] })),
+  ];
+  assert.ok(pictures.length >= 7, "the step-by-step guide has its pictures");
+  for (const { alt, file } of pictures) {
+    assert.match(file, /^docs\/screenshots\/[a-z-]+\.png$/, `${file} is a relative path, so it shows on GitHub`);
+    assert.ok(fs.existsSync(path.join(root, file)), `${file} is missing`);
+    assert.ok(fs.statSync(path.join(root, file)).size < 250 * 1024, `${file} is over 250 KB`);
+    assert.ok(alt.length >= 30, `${file} needs words for people who cannot see it`);
+  }
+  assert.deepEqual(listFiles(root).filter((f) => f.startsWith("docs/") || f.endsWith(".png") && !f.startsWith("assets/")), []);
+});
+
 test("the library's \"How to update\" link lands on a section the README really has", () => {
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
   const anchors = [...readme.matchAll(/^## (.+)$/gm)].map((m) => m[1].toLowerCase().replace(/[^a-z0-9 -]/g, "").replace(/ /g, "-"));
