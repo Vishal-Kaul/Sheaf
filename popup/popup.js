@@ -25,6 +25,18 @@ function showFiled(lead, category, subcategory) {
   $("filed").hidden = false;
 }
 
+// The page is in the library: say so where the button was, with how it is filed.
+// Nothing here closes or changes the tab.
+function showSaved(url, record) {
+  const n = record.visits;
+  $("meta").textContent = `${domainOf(url)} · ${n} ${n === 1 ? "visit" : "visits"}`;
+  showFiled("Filed under", record.category, record.subcategory);
+  $("save").hidden = true;
+  const mark = node("span", { className: "mark" });
+  mark.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 5.2 4.2 7.4 8 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $("state").replaceChildren(mark, "Saved");
+}
+
 async function showKeys() {
   const caps = (await shortcutKeys()).flatMap((k, i) => [i ? node("span", { className: "plus" }, "+") : null, node("kbd", { className: "kbd" }, k)]);
   $("keys").replaceChildren(node("span", { className: "lead" }, "or press"), ...caps.filter(Boolean));
@@ -109,6 +121,7 @@ async function init() {
   if (update?.available) $("library").replaceChildren(node("span", { className: "new" }, "New version"), sep(), "Open library ↗");
   const s = state || { saved: false, title: "", url: "" };
   let filing = null;
+  let saved = false; // a category that answers after the save must not write over it
   $("title").textContent = s.title || s.url || "";
   const primary = $("primary");
   if (!isSaveable(s.url)) {
@@ -116,25 +129,29 @@ async function init() {
     $("meta").classList.add("plain");
     $("save").remove();
   } else if (s.saved) {
-    const n = s.record.visits;
-    $("meta").textContent = `${domainOf(s.url)} · Saved · ${n} ${n === 1 ? "visit" : "visits"}`;
-    showFiled("Filed under", s.record.category, s.record.subcategory);
-    primary.textContent = "Close tab";
-    $("save").hidden = false;
+    showSaved(s.url, s.record);
   } else {
     $("meta").textContent = domainOf(s.url);
     // The category comes from the page itself and may take a moment: its line is kept
     // free, so nothing moves when it arrives.
     $("filed-dot").hidden = true;
     $("filed").hidden = false;
-    filing = ask({ type: "filing-for-active", tabId, url: s.url }).then((f) => showFiled("Will be filed under", f?.category, f?.subcategory));
-    primary.textContent = "Save and close";
+    filing = ask({ type: "filing-for-active", tabId, url: s.url }).then((f) => { if (!saved) showFiled("Will be filed under", f?.category, f?.subcategory); });
+    primary.textContent = "Save";
     await showKeys();
     $("save").hidden = false;
   }
+  // Saving leaves the tab open and this window too: the answer is shown here.
   primary.addEventListener("click", async () => {
-    await chrome.runtime.sendMessage({ type: "save-active" });
-    window.close();
+    primary.disabled = true;
+    const r = await ask({ type: "save-active", tabId });
+    if (r?.record && (r.status === "saved" || r.status === "exists")) {
+      saved = true;
+      showSaved(s.url, r.record);
+    } else {
+      primary.disabled = false;
+      $("keys").replaceChildren("Couldn’t save this page");
+    }
   });
   renderGoogle(google);
   chrome.runtime.onMessage.addListener((msg) => { if (msg?.type === "sync-changed") renderGoogle(msg.status); });

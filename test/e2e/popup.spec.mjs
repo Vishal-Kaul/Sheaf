@@ -33,8 +33,9 @@ test("a page not saved yet: its name, where it lives, how it will be filed, one 
   assert.equal(await popup.getAttribute("#title", "dir"), "auto"); // right-to-left titles read correctly
   assert.equal(await popup.innerText("#meta"), "127.0.0.1:" + new URL(serverUrl).port);
   assert.match(await text(popup, "#filed"), /^Will be filed under (Portfolio|Blog|Product|Service|Other) · \S/);
-  assert.equal(await popup.locator("button").first().innerText(), "Save and close");
-  assert.equal(await popup.innerText("#primary"), "Save and close");
+  assert.equal(await popup.locator("button").first().innerText(), "Save");
+  assert.equal(await popup.innerText("#primary"), "Save");
+  assert.doesNotMatch(await popup.innerText("main"), /clos/i, "nothing in the popup speaks of closing");
   assert.equal(await text(popup, "#keys"), "or press Option / Alt + Shift + S");
   assert.deepEqual(await popup.locator("#keys kbd").allInnerTexts(), ["Option / Alt", "Shift", "S"]);
   assert.equal(await popup.innerText("#library"), "Open library ↗");
@@ -64,7 +65,7 @@ test("a page that does not answer in time gets no category line, never a guess; 
   await p.goto(`chrome-extension://${env.extensionId}/popup/popup.html?tab=${tabId}`);
   await p.waitForSelector("[data-painted]");
   assert.ok(Date.now() - t0 < 600, `the popup was up in ${Date.now() - t0} ms`);
-  assert.equal(await p.innerText("#primary"), "Save and close");
+  assert.equal(await p.innerText("#primary"), "Save");
   const button = await p.locator("#primary").boundingBox();
   await p.waitForSelector("[data-ready]");
   assert.equal(await text(p, "#filed"), "", "no category guessed from the title");
@@ -88,7 +89,7 @@ test("the popup's keycaps and dots are the size of the library's", async () => {
   await popup.close();
 });
 
-test("saved page shows Saved · 1 visit, singular, its category, and a Close tab button", async () => {
+test("a saved page: Saved, how it is filed and its visits; no button, nothing that closes the tab", async () => {
   const { context, worker, serverUrl } = env;
   const page = await context.newPage();
   const url = `${serverUrl}/blog.html`;
@@ -100,11 +101,18 @@ test("saved page shows Saved · 1 visit, singular, its category, and a Close tab
     await self.__sheaf.store.put(rec);
   }, url);
   let popup = await openPopup(tabId);
-  assert.equal(await popup.innerText("#meta"), `127.0.0.1:${new URL(serverUrl).port} · Saved · 1 visit`);
+  assert.equal(await popup.innerText("#meta"), `127.0.0.1:${new URL(serverUrl).port} · 1 visit`);
   assert.equal(await text(popup, "#filed"), "Filed under Blog · Design");
   assert.equal(await popup.locator("#filed-dot").evaluate((n) => getComputedStyle(n).backgroundColor), "rgb(201, 138, 11)");
-  assert.equal(await popup.innerText("#primary"), "Close tab");
+  assert.equal(await text(popup, "#state"), "Saved");
+  assert.equal(await popup.getAttribute("#state", "role"), "status");
+  assert.equal(await popup.locator("#state .mark").evaluate((n) => getComputedStyle(n).backgroundColor), "rgb(201, 58, 34)");
+  assert.equal(await popup.locator("#primary").isVisible(), false);
   assert.equal(await popup.locator("#keys").isVisible(), false);
+  // the only controls left are the ones that were always there
+  assert.deepEqual(await popup.locator("a:visible, button:visible").allInnerTexts(), ["Open library ↗", "Connect Google"]);
+  assert.doesNotMatch(await popup.innerText("main"), /clos/i);
+  assert.ok(await popup.evaluate(() => document.body.scrollWidth) <= 300, "nothing sticks out sideways");
   await popup.close();
   await worker.evaluate(async (u) => {
     const all = await self.__sheaf.store.all();
@@ -112,7 +120,8 @@ test("saved page shows Saved · 1 visit, singular, its category, and a Close tab
     await self.__sheaf.store.put({ ...r, visits: 3 });
   }, url);
   popup = await openPopup(tabId);
-  assert.match(await popup.innerText("#meta"), /· Saved · 3 visits$/);
+  assert.match(await popup.innerText("#meta"), /· 3 visits$/);
+  assert.equal(page.isClosed(), false);
 });
 
 test("unsaveable page shows message, no save button and no keys, and still the library link", async () => {
@@ -136,7 +145,7 @@ test("with no shortcut assigned the popup shows the built-in keys", async () => 
   const popup = await openPopup(await tabIdFor(worker, url), () => {
     chrome.commands.getAll = async () => [{ name: "save-and-close", shortcut: "" }];
   });
-  assert.equal(await popup.innerText("#primary"), "Save and close");
+  assert.equal(await popup.innerText("#primary"), "Save");
   assert.deepEqual(await popup.locator("#keys kbd").allInnerTexts(), ["Option / Alt", "Shift", "S"]);
 });
 
@@ -158,16 +167,69 @@ test("a Mac reads the same Option / Alt keycaps; a changed key is shown as set",
   assert.equal(await text(popup, "#keys"), "or press Ctrl + Shift + Y");
 });
 
-test("the popup's button saves the page", async () => {
+test("the popup's button saves the page, leaves its tab open and says Saved in place", async () => {
   const { context, worker, serverUrl } = env;
+  const other = await context.newPage();
+  await other.goto(`${serverUrl}/blog.html?m9=other`);
   const page = await context.newPage();
   const url = `${serverUrl}/portfolio.html?m9=press`;
   await page.goto(url);
-  const popup = await openPopup(await tabIdFor(worker, url));
+  await page.evaluate(() => { window.__loaded = true; document.body.insertAdjacentHTML("beforeend", '<div style="height:3000px"></div>'); scrollTo(0, 420); });
+  const tabId = await tabIdFor(worker, url);
+  const badge = () => worker.evaluate((id) => chrome.action.getBadgeText({ tabId: id }), tabId);
+  assert.equal(await badge(), "");
+  const popup = await openPopup(tabId);
   // the worker saves "the active tab": bring the page to the front the way the real popup has it
   await page.bringToFront();
-  await popup.evaluate(() => document.getElementById("primary").click()).catch(() => {});
-  await popup.waitForEvent("close", { timeout: 5000 }).catch(() => {});
+  const tabs = async () => (await worker.evaluate(() => chrome.tabs.query({}))).map((t) => [t.id, t.url, t.active]);
+  const before = await tabs();
+  const top = await popup.locator("#page").boundingBox();
+  await popup.evaluate(() => document.getElementById("primary").click());
+
+  // the popup stays, and says so where the button was
+  await popup.waitForFunction(() => document.getElementById("state").innerText.trim() === "Saved");
+  assert.equal(popup.isClosed(), false);
   const all = await worker.evaluate(() => self.__sheaf.store.all());
-  assert.equal(all.filter((r) => r.url === url).length, 1);
+  const saved = all.filter((r) => r.url === url);
+  assert.equal(saved.length, 1);
+  assert.equal(await text(popup, "#filed"), `Filed under ${saved[0].category} · ${saved[0].subcategory}`);
+  assert.equal(await popup.innerText("#meta"), `127.0.0.1:${new URL(serverUrl).port} · 1 visit`);
+  assert.equal(await popup.locator("#primary").isVisible(), false);
+  assert.equal(await popup.locator("#keys").isVisible(), false);
+  assert.deepEqual(await popup.locator("#page").boundingBox(), top, "the page's lines did not move");
+
+  // the tab: open, in front, same address, not reloaded, not scrolled; no tab closed or opened
+  assert.equal(page.isClosed(), false);
+  assert.deepEqual(await tabs(), before);
+  assert.equal(before.find(([id]) => id === tabId)[2], true);
+  assert.deepEqual(await page.evaluate(() => [window.__loaded, scrollY]), [true, 420]);
+  // the toolbar icon on that tab says "saved" at once
+  assert.equal(await badge(), "1");
+  // the popup has said it: no note on the page as well, and none anywhere else
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(await page.locator("#sheaf-toast").count(), 0);
+  assert.equal(await other.locator("#sheaf-toast").count(), 0);
+
+  // opened again on the same tab, it reads the same
+  const again = await openPopup(tabId);
+  assert.equal(await text(again, "#state"), "Saved");
+  assert.equal(await text(again, "#filed"), await text(popup, "#filed"));
+  assert.equal((await worker.evaluate(() => self.__sheaf.store.all())).filter((r) => r.url === url).length, 1);
+});
+
+test("a save that fails says so in the popup and leaves the button to try again", async () => {
+  const { context, worker, serverUrl } = env;
+  const page = await context.newPage();
+  const url = `${serverUrl}/portfolio.html?m9=fail`;
+  await page.goto(url);
+  const tabId = await tabIdFor(worker, url);
+  const popup = await openPopup(tabId);
+  await page.goto("chrome://version"); // the tab went somewhere that cannot be saved
+  await popup.evaluate(() => document.getElementById("primary").click());
+  await popup.waitForFunction(() => /Couldn’t save this page/.test(document.getElementById("keys").innerText));
+  assert.equal(await popup.innerText("#primary"), "Save");
+  assert.equal(await popup.locator("#primary").isEnabled(), true);
+  assert.equal(await text(popup, "#state"), "");
+  assert.equal(page.isClosed(), false);
+  assert.equal((await worker.evaluate(() => self.__sheaf.store.all())).filter((r) => r.url === url).length, 0);
 });
