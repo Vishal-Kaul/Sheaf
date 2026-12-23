@@ -2,6 +2,11 @@
 
 What changed in each version of Sheaf, newest first. To get a version, see "Updating" in the [README](README.md#updating).
 
+## 0.1.1
+
+- The weekly file is now called "Local backup · weekly" in the library footer, so it is not mistaken for the Google sync, which is live. Its status reads "first one tomorrow" and "last saved" with the date.
+- The Export menu says "Backup (JSON)", and new weekly files are named `sheaf-backup-` and the date. Older files still import.
+
 ## 0.1.0
 
 The first public version. What Sheaf does today:
