@@ -25,6 +25,7 @@ a { color: inherit; }
 #topbar .left { display: flex; align-items: center; gap: 40px; flex: 1; min-width: 0; }
 #topbar .right { display: flex; align-items: center; gap: 4px; flex: none; margin-right: -10px; }
 .logo { display: flex; align-items: center; gap: 10px; flex: none; }
+.logo img { flex: none; }
 #product-name { font: 400 26px/28px "Instrument Serif", Georgia, serif; letter-spacing: -0.3px; }
 .search {
   flex: 0 1 360px; min-width: 0; height: 36px; padding: 0 8px 0 12px; border-radius: 8px;

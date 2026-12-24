@@ -314,7 +314,7 @@ test("popup carries the logo mark and the product name", async () => {
   await popup.waitForSelector("[data-ready]");
   assert.equal(await popup.innerText(".wordmark"), PRODUCT_NAME);
   assert.match(await popup.locator(".wordmark").evaluate((n) => getComputedStyle(n).fontFamily), /Instrument Serif/);
-  assert.equal(await popup.locator("header svg").count(), 1);
+  assert.equal(await popup.locator("header img").evaluate((n) => n.complete && n.naturalWidth > 0), true);
   assert.equal(await popup.evaluate(() => document.body.scrollWidth <= 300), true);
   await popup.close();
   await site.close();

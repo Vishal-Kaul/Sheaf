@@ -9,7 +9,7 @@ body {
 [hidden] { display: none !important; }
 main { display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; }
-header svg { flex: none; }
+header img { flex: none; }
 .wordmark { font: 400 20px/24px "Instrument Serif", Georgia, serif; letter-spacing: -0.2px; }
 #library { margin-left: auto; font-size: 12px; line-height: 16px; color: var(--color-ink-2); text-decoration: none; }
 #library:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 2px; }
