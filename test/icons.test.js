@@ -4,14 +4,14 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { icons } from "../tools/make-icons.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
 const SIZES = [16, 32, 48, 128];
 
 // Decodes the 8-bit RGBA PNGs the generator writes (filter 0 on every row).
-function pixels(file) {
-  const buf = fs.readFileSync(path.join(root, file));
+function pixels(file, buf = fs.readFileSync(path.join(root, file))) {
   const size = buf.readUInt32BE(16);
   assert.equal(buf.readUInt32BE(20), size, `${file} is square`);
   const idat = [];
@@ -25,7 +25,8 @@ function pixels(file) {
   return { size, at };
 }
 const near = (c, [r, g, b], slack = 6) => Math.abs(c[0] - r) <= slack && Math.abs(c[1] - g) <= slack && Math.abs(c[2] - b) <= slack && c[3] === 255;
-const INK = [0x1c, 0x1b, 0x18], ACCENT = [0xc9, 0x3a, 0x22], GREEN = [0x1f, 0x7a, 0x55], SHEET = [0xfb, 0xfa, 0xf6];
+const INK = [0x1c, 0x1b, 0x18], PAPER = [0xfb, 0xfa, 0xf6], OCHRE = [0xef, 0xae, 0x2e], GREEN = [0x1f, 0x8f, 0x5f];
+const isRed = ([r, g, b, a]) => a === 255 && r > 150 && g < 130 && b < 100 && r - g > 80;
 
 test("every icon the manifest and the worker name exists at its stated size", () => {
   for (const kind of ["idle", "saved", "done", "brand"]) {
@@ -37,48 +38,49 @@ test("every icon the manifest and the worker name exists at its stated size", ()
   }
 });
 
-test("the 16 px mark sits on whole pixels: solid ink lines, no half-tone edges", () => {
-  const { at } = pixels("assets/icons/saved-16.png");
-  for (const i of [5, 6, 9, 10]) {
-    assert.ok(near(at(i, 1), INK, 0), `top frame at ${i}`);
-    assert.ok(near(at(1, i), INK, 0), `left frame at ${i}`);
-    assert.ok(near(at(i, 7), INK, 0) && near(at(i, 8), INK, 0), `cross at ${i}`);
+test("the committed icons are what the generator draws from the brand SVGs", () => {
+  const files = icons();
+  assert.equal(files.length, 17); // four kinds at four sizes, and the website's
+  // Pixels, not file bytes: how tightly zlib packs them may differ between Node versions.
+  for (const [file, bytes] of files) {
+    const drawn = pixels(file, bytes), kept = pixels(file);
+    for (let y = 0; y < drawn.size; y++) for (let x = 0; x < drawn.size; x++) assert.deepEqual(kept.at(x, y), drawn.at(x, y), `${file} at ${x},${y}`);
   }
-  assert.ok(near(at(4, 4), ACCENT, 0), "saved cell is vermilion");
-  assert.ok(near(at(11, 4), SHEET, 0), "other cells are sheet");
-  assert.ok(near(pixels("assets/icons/idle-16.png").at(4, 4), SHEET, 0), "idle has no vermilion");
-  // the keyline: a faint light rim outside the frame
-  const rim = at(8, 0);
-  assert.ok(rim[3] > 40 && rim[3] < 200 && rim[0] > 240, "light, translucent keyline");
 });
 
-test("the store icon carries the vermilion cell and has padding", () => {
-  const { at } = pixels("assets/icons/brand-128.png");
-  assert.equal(at(2, 64)[3], 0, "padding is transparent");
-  assert.ok(near(at(44, 44), ACCENT), "vermilion cell");
-});
-
-test("the done badge is whole: inside the canvas, ringed in sheet", () => {
-  for (const s of SIZES) {
-    const { at } = pixels(`assets/icons/done-${s}.png`);
-    const outer = s === 16 ? 4.5 : Math.round((s * 10) / 16) / 2, c = s - outer;
-    // green all the way round, a little inside the disc's edge
-    const ring = Math.max(1, Math.round(s / 16)), r = outer - ring - 1;
-    for (const [dx, dy] of [[1, 0], [0, 1], [-0.7, -0.7], [0, -1]]) {
-      const p = at(Math.floor(c + dx * r), Math.floor(c + dy * r));
-      assert.ok(near(p, GREEN, 40), `badge edge intact at ${s}px (${dx},${dy}): ${p}`);
+test("the band is solid ink on whole pixels under a paper edge, at 16 and 32 px, in every state", () => {
+  for (const kind of ["idle", "saved", "done", "brand"]) {
+    const small = pixels(`assets/icons/${kind}-16.png`), large = pixels(`assets/icons/${kind}-32.png`);
+    for (let x = 5; x < 11; x++) {
+      assert.ok(near(small.at(x, 10), PAPER, 0), `${kind}-16 paper edge at ${x}`);
+      for (const y of [11, 12]) assert.ok(near(small.at(x, y), INK, 0), `${kind}-16 band at ${x},${y}`);
     }
-    // the last row and column still hold part of the ring, not a cut-off disc
-    assert.ok(!near(at(s - 1, Math.floor(c)), GREEN, 40), `ring on the right edge at ${s}px`);
-    assert.ok(!near(at(Math.floor(c), s - 1), GREEN, 40), `ring on the bottom edge at ${s}px`);
+    for (let x = 11; x < 21; x++) {
+      for (const y of [21, 26]) assert.ok(near(large.at(x, y), PAPER, 0), `${kind}-32 paper edge at ${x},${y}`);
+      for (let y = 22; y < 26; y++) assert.ok(near(large.at(x, y), INK, 0), `${kind}-32 band at ${x},${y}`);
+    }
   }
 });
 
-test("at 16 px the done badge is a plain green dot with a ring that curves inside the canvas", () => {
-  const { at } = pixels("assets/icons/done-16.png");
-  // solid green, no tick
-  for (let y = 9; y <= 13; y++) for (let x = 9; x <= 13; x++) assert.ok(near(at(x, y), GREEN, 0), `dot at ${x},${y}: ${at(x, y)}`);
-  // the corner pixel is clear and the ring thins towards the edge instead of running along it
-  assert.ok(at(15, 15)[3] < 40, "corner is clear");
-  assert.ok(at(15, 8)[3] < 255 && at(8, 15)[3] < 255, "ring curves away before the corner");
+test("the middle sheet tells the states apart: red, taller in ochre, taller in green with a tick", () => {
+  for (const [size, x, y] of [[16, 8, 5], [32, 16, 9]]) {
+    const at = (kind) => pixels(`assets/icons/${kind}-${size}.png`).at;
+    assert.ok(isRed(at("idle")(x, y)), `idle at ${size}px`);
+    assert.ok(near(at("saved")(x, y), OCHRE), `saved at ${size}px`);
+    assert.ok(near(at("done")(x, y), GREEN), `done at ${size}px`);
+    assert.equal(at("idle")(x, 0)[3], 0, "idle leaves the top row clear");
+    for (const kind of ["saved", "done"]) assert.equal(at(kind)(x, 0)[3], 255, `${kind} reaches the top row`);
+    let tick = 0;
+    for (let j = 0; j < size / 3; j++) for (let i = 0; i < size; i++) if (near(at("done")(i, j), PAPER, 0)) tick++;
+    assert.ok(tick >= 7, `the tick is solid at ${size}px: ${tick} pixels`);
+  }
+});
+
+test("the icons are transparent around the mark, and the store icon has clear space", () => {
+  for (const kind of ["idle", "saved", "done", "brand"]) for (const s of SIZES) {
+    const { at } = pixels(`assets/icons/${kind}-${s}.png`);
+    for (const [x, y] of [[0, 0], [s - 1, 0], [0, s - 1], [s - 1, s - 1]]) assert.equal(at(x, y)[3], 0, `${kind}-${s} corner`);
+  }
+  const { at } = pixels("assets/icons/brand-128.png");
+  for (let i = 0; i < 128; i++) for (const k of [0, 7, 120, 127]) assert.equal(at(i, k)[3] + at(k, i)[3], 0);
 });

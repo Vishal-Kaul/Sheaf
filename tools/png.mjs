@@ -4,7 +4,7 @@
 import zlib from "node:zlib";
 import { crc32 } from "./release.mjs";
 
-const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+export const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 // -> { width, height, pixels: Uint32Array of 0xRRGGBB }
 export function decodePng(file) {
@@ -85,7 +85,7 @@ function buildPalette(pixels, limit = 256) {
   return { index, palette };
 }
 
-function chunk(type, body) {
+export function chunk(type, body) {
   const head = Buffer.alloc(8);
   head.writeUInt32BE(body.length, 0);
   head.write(type, 4, "latin1");

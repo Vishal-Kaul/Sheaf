@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<!-- The 16 px cut, saved. -->
+<path d="M5 11Q5 8.6 0 6L2 3H4L8 11Z" fill="#A62914"/>
+<path d="M16 6L14 3H12L8 11H11Q11 8.6 16 6Z" fill="#F0704F"/>
+<path d="M6 11Q5.6 7 2.6 3L6 1L8 11Z" fill="#CB3A22"/>
+<path d="M10 11Q10.4 7 13.4 3L10 1L8 11Z" fill="#DF4629"/>
+<path d="M5 0H11V4L9 11H7L5 4Z" fill="#EFAE2E"/>
+<path d="M5 13H11V14L12 16H4L5 14Z" fill="#CB3A22"/>
+<path d="M5 10H11V13H5Z" fill="#FBFAF6"/>
+<path d="M5 11H11V13H5Z" fill="#1C1B18"/>
+</svg>
