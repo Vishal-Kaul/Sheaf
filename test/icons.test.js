@@ -76,6 +76,14 @@ test("the middle sheet tells the states apart: red, taller in ochre, taller in g
   }
 });
 
+test("unsaved, the five sheets get lighter from left to right, the middle one included", () => {
+  for (const kind of ["idle", "brand"]) for (const [size, y, xs] of [[16, 4, [2, 5, 7, 11, 13]], [32, 9, [4, 9, 15, 20, 27]]]) {
+    const { at } = pixels(`assets/icons/${kind}-${size}.png`);
+    const light = xs.map((x) => at(x, y)).map(([r, g, b]) => r + g + b);
+    for (let i = 1; i < light.length; i++) assert.ok(light[i] > light[i - 1], `${kind}-${size}: ${light}`);
+  }
+});
+
 test("the icons are transparent around the mark, and the store icon has clear space", () => {
   for (const kind of ["idle", "saved", "done", "brand"]) for (const s of SIZES) {
     const { at } = pixels(`assets/icons/${kind}-${s}.png`);
