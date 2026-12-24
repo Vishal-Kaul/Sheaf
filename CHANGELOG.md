@@ -2,6 +2,13 @@
 
 What changed in each version of Sheaf, newest first. To get a version, see "Updating" in the [README](README.md#updating).
 
+## 0.3.0
+
+- A new icon. Sheaf's mark is now a sheaf: loose pages gathered and tied with one band. It is far easier to find in the toolbar than the old outline.
+- The icon shows what state the page is in. On a page you have not saved it is the red bundle. On a saved page the middle sheet is a taller ochre one. For two seconds after you save, that sheet is green with a tick.
+- The library and the popup carry the new mark beside the name.
+- Sheaf has a small website with a home page, a privacy policy and terms of service: https://vishal-kaul.github.io/Sheaf/
+
 ## 0.2.0
 
 - Saving no longer closes the tab. Option / Alt + Shift + S now only saves: the page stays open, exactly as it was.

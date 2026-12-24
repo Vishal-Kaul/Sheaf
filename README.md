@@ -12,7 +12,7 @@ From nothing to your first saved page takes about two minutes. Sheaf is not in t
 
 ### 1. Download the zip
 
-Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Under **Assets**, click the file whose name starts with `sheaf-v` (for example `sheaf-v0.2.0.zip`), not the ones called "Source code".
+Open the [latest release](https://github.com/Vishal-Kaul/Sheaf/releases/latest). Under **Assets**, click the file whose name starts with `sheaf-v` (for example `sheaf-v0.3.0.zip`), not the ones called "Source code".
 
 ### 2. Unzip it and keep the folder
 
@@ -88,7 +88,7 @@ Chrome only updates extensions from its Web Store by itself, so Sheaf tells you 
 2. Unzip the new file. Open the new folder, select everything in it, and move it into your `Sheaf` folder, the **same folder** you installed from. Choose **Replace** when asked. (Unzipping straight over that folder does the same thing, if your computer offers it.)
 3. Go to `chrome://extensions` and press the round reload arrow on the Sheaf card.
 
-The line goes away once the new version is running. The bottom of the library always shows which version you have, for example "Version 0.2.0".
+The line goes away once the new version is running. The bottom of the library always shows which version you have, for example "Version 0.3.0".
 
 **Your saved sites stay.** They are kept in Chrome's own storage for the extension, not in the folder, so replacing the files does not touch them. Do not press **Remove** on the Sheaf card, though: removing the extension is the one thing that deletes the library on this computer.
 
